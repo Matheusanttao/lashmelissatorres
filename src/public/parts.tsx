@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CalendarCheck, CalendarHeart, Clock, Heart, MapPin, MessageCircle, Mail, Navigation, Quote, Sparkles } from 'lucide-react';
+import { CalendarCheck, CalendarHeart, ChevronRight, Clock, Heart, MapPin, MessageCircle, Mail, Navigation, Sparkles } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { instagramHandle, instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
 import { formatDuration, formatMoney, formatPhone, weekday, todayKey, WEEKDAYS, SERVICE_TYPE_LABEL } from '@/lib/format';
 import type { PublicWorkingHours, Service } from '@/lib/types';
-import { InstagramIcon as Instagram, Ornament, Photo } from '@/components/ui/Brand';
+import { InstagramIcon as Instagram, LashMark, Ornament, Photo } from '@/components/ui/Brand';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { WHATSAPP_GREETING } from './PublicLayout';
 
@@ -194,14 +194,42 @@ export function ContactSection() {
           split
           eyebrow="Contato"
           title={<>Vamos marcar o seu <em className="script">momento</em>?</>}
-          text="Atendimento com horário marcado. Reserve online ou chame no WhatsApp para tirar qualquer dúvida."
+          text={
+            c.whatsapp
+              ? 'Reserve online em poucos cliques ou chame no WhatsApp para tirar qualquer dúvida.'
+              : 'Reserve online em poucos cliques, no dia e no horário que forem melhores para você.'
+          }
         />
         <div className="contact-grid">
-          <Reveal className="card contact-card">
+          <Reveal className="contact-cta">
+            <LashMark size={46} className="contact-cta-mark" />
+            <h3>
+              Seu horário está a poucos <em>cliques</em>
+            </h3>
+            <p>Escolha o procedimento, veja os horários livres e reserve na hora.</p>
+            <div className="contact-cta-actions">
+              <ButtonLink to="/agendar" variant="light" size="lg" icon={<CalendarHeart />}>
+                Agendar meu horário
+              </ButtonLink>
+              {c.whatsapp && (
+                <ButtonAnchor
+                  variant="glass"
+                  size="lg"
+                  href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  icon={<MessageCircle />}
+                >
+                  WhatsApp
+                </ButtonAnchor>
+              )}
+            </div>
+          </Reveal>
+          <Reveal className="card contact-card info-card" delay={90}>
             <h3>Onde me encontrar</h3>
             <div className="contact-list">
               {c.address && (
-                <div className="contact-item">
+                <div className="contact-item wide">
                   <span className="icon-circle"><MapPin aria-hidden /></span>
                   <div>
                     <small>Endereço</small>
@@ -239,7 +267,7 @@ export function ContactSection() {
                 </div>
               )}
               {c.email && (
-                <div className="contact-item">
+                <div className="contact-item wide">
                   <span className="icon-circle"><Mail aria-hidden /></span>
                   <div>
                     <small>E-mail</small>
@@ -268,33 +296,13 @@ export function ContactSection() {
                 )}
               </div>
             )}
-          </div>
-          <div className="stack" style={{ '--gap': '24px' } as React.CSSProperties}>
-            <div className="card contact-card">
-              <h3 className="row" style={{ gap: 10 }}>
-                <Clock size={22} color="var(--accent)" aria-hidden /> Horário de atendimento
-              </h3>
-              <HoursList />
-            </div>
-            <div className="cta-card">
-              <h3>Seu horário está a poucos cliques</h3>
-              <p>Escolha o procedimento, veja os horários livres e reserve na hora.</p>
-              <div className="row">
-                <ButtonLink to="/agendar" icon={<CalendarHeart />}>Agendar meu horário</ButtonLink>
-                {c.whatsapp && (
-                  <ButtonAnchor
-                    variant="secondary"
-                    href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    icon={<MessageCircle />}
-                  >
-                    WhatsApp
-                  </ButtonAnchor>
-                )}
-              </div>
-            </div>
-          </div>
+          </Reveal>
+          <Reveal className="card contact-card hours-card" delay={180}>
+            <h3 className="row" style={{ gap: 10 }}>
+              <Clock size={22} color="var(--accent)" aria-hidden /> Horário de atendimento
+            </h3>
+            <HoursList />
+          </Reveal>
         </div>
       </div>
     </section>
@@ -324,31 +332,31 @@ export function HowItWorks() {
     },
   ];
   return (
-    <section className="section how">
+    <section className="section how is-dark">
       <div className="container">
         <SectionHead
+          split
           eyebrow="Como funciona"
           title={<>Agendar é <em className="script">simples</em></>}
           text="Em poucos minutos, sem troca de mensagens, você garante o seu horário."
-          center
+          action={
+            <ButtonLink to="/agendar" variant="light" size="lg" icon={<CalendarHeart />} iconRight={<ChevronRight />}>
+              Ver horários livres
+            </ButtonLink>
+          }
         />
         <ol className="how-steps">
           {steps.map((s, i) => (
             <li key={s.title}>
-              <Reveal className="how-step" delay={i * 90}>
+              <Reveal className="how-step" delay={i * 110}>
                 <span className="how-num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
-                <span className="icon-circle"><s.icon aria-hidden /></span>
+                <span className="how-icon"><s.icon aria-hidden /></span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </Reveal>
             </li>
           ))}
         </ol>
-        <div className="section-foot">
-          <ButtonLink to="/agendar" size="lg" icon={<CalendarHeart />}>
-            Ver horários livres
-          </ButtonLink>
-        </div>
       </div>
     </section>
   );
@@ -360,15 +368,15 @@ export function Testimonials() {
   const list = content.testimonials.filter((t) => t.text?.trim());
   if (!list.length) return null;
   return (
-    <section className="section section-blush">
+    <section className="section home-testimonials">
       <div className="container">
         <SectionHead eyebrow="Depoimentos" title={<>Quem já passou <em className="script">por aqui</em></>} center />
         <div className={`testimonials count-${Math.min(list.length, 3)}`}>
           {list.map((t, i) => (
-            <Reveal key={i} delay={(i % 3) * 90}>
+            <Reveal key={i} delay={(i % 3) * 110}>
               <figure className="testimonial">
                 {isDemo && <span className="badge badge-demo">Exemplo</span>}
-                <Quote className="testimonial-mark" aria-hidden />
+                <span className="testimonial-mark" aria-hidden>“</span>
                 <blockquote>{t.text}</blockquote>
                 <figcaption>
                   <span className="avatar" aria-hidden>{t.name.trim().charAt(0).toUpperCase()}</span>

@@ -185,10 +185,13 @@ function FeaturedServices() {
 /** Selo circular com texto girando em volta da marca. */
 function Seal({ role, studio }: { role: string; studio: string }) {
   const id = useId().replace(/:/g, '');
+  // Espaços fixos: o SVG descartaria o espaço do fim, colando o texto no ponto.
+  const sep = ' • ';
   const parts = [role, studio].map((p) => p.trim()).filter(Boolean);
-  let text = parts.join(' • ') + ' • ';
-  if (text.length > 44) text = `${parts[0]} • `;
+  let text = parts.join(sep) + sep;
+  if (text.length > 44) text = (parts[0] ?? '') + sep;
   while (text.length < 26) text += text;
+  text = text.toLocaleUpperCase('pt-BR');
   return (
     <div className="seal" aria-hidden>
       <svg className="seal-ring" viewBox="0 0 120 120">
