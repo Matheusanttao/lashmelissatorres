@@ -226,10 +226,11 @@ function Header() {
 function Footer() {
   const { content } = useSiteContent();
   const c = content.contact;
+  const hasContact = !!(c.whatsapp || c.instagram || c.email || c.address);
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-grid">
+        <div className={`footer-grid ${hasContact ? '' : 'no-contact'}`}>
           <div className="stack" style={{ '--gap': '14px' } as React.CSSProperties}>
             <Logo name={content.studioName} logoUrl={content.logo} />
             <p className="muted small" style={{ maxWidth: 340 }}>
@@ -249,32 +250,34 @@ function Footer() {
               </li>
             </ul>
           </div>
-          <div>
-            <h4>Contato</h4>
-            <ul>
-              {c.whatsapp && (
-                <li>
-                  <a href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)} target="_blank" rel="noopener noreferrer">
-                    WhatsApp {formatPhone(c.whatsapp)}
-                  </a>
-                </li>
-              )}
-              {c.instagram && (
-                <li>
-                  <a href={instagramUrl(c.instagram)} target="_blank" rel="noopener noreferrer">
-                    <Instagram size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
-                    {instagramHandle(c.instagram)}
-                  </a>
-                </li>
-              )}
-              {c.email && (
-                <li>
-                  <a href={`mailto:${c.email}`}>{c.email}</a>
-                </li>
-              )}
-              {c.address && <li className="muted small">{c.address}{c.city ? ` · ${c.city}` : ''}</li>}
-            </ul>
-          </div>
+          {hasContact && (
+            <div>
+              <h4>Contato</h4>
+              <ul>
+                {c.whatsapp && (
+                  <li>
+                    <a href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)} target="_blank" rel="noopener noreferrer">
+                      WhatsApp {formatPhone(c.whatsapp)}
+                    </a>
+                  </li>
+                )}
+                {c.instagram && (
+                  <li>
+                    <a href={instagramUrl(c.instagram)} target="_blank" rel="noopener noreferrer">
+                      <Instagram size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+                      {instagramHandle(c.instagram)}
+                    </a>
+                  </li>
+                )}
+                {c.email && (
+                  <li>
+                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </li>
+                )}
+                {c.address && <li className="muted small">{c.address}{c.city ? ` · ${c.city}` : ''}</li>}
+              </ul>
+            </div>
+          )}
         </div>
         <div className="footer-bottom">
           <span>

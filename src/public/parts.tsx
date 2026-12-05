@@ -187,6 +187,8 @@ export function ContactSection() {
   const { content } = useSiteContent();
   const c = content.contact;
   const mapHref = c.mapsUrl || (c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.address} ${c.city}`)}` : '');
+  // Sem nenhum contato cadastrado, o cartão "Onde me encontrar" não aparece vazio.
+  const hasInfo = !!(c.address || c.whatsapp || c.instagram || c.email);
   return (
     <section className="section home-contact" id="contato">
       <div className="container">
@@ -200,7 +202,7 @@ export function ContactSection() {
               : 'Reserve online em poucos cliques, no dia e no horário que forem melhores para você.'
           }
         />
-        <div className="contact-grid">
+        <div className={`contact-grid ${hasInfo ? '' : 'no-info'}`}>
           <Reveal className="contact-cta">
             <LashMark size={46} className="contact-cta-mark" />
             <h3>
@@ -225,78 +227,80 @@ export function ContactSection() {
               )}
             </div>
           </Reveal>
-          <Reveal className="card contact-card info-card" delay={90}>
-            <h3>Onde me encontrar</h3>
-            <div className="contact-list">
-              {c.address && (
-                <div className="contact-item wide">
-                  <span className="icon-circle"><MapPin aria-hidden /></span>
-                  <div>
-                    <small>Endereço</small>
-                    {mapHref ? (
-                      <a href={mapHref} target="_blank" rel="noopener noreferrer">
-                        {c.address}
-                        {c.city && <><br />{c.city}</>}
-                      </a>
-                    ) : (
-                      <span>{c.address}</span>
-                    )}
+          {hasInfo && (
+            <Reveal className="card contact-card info-card" delay={90}>
+              <h3>Onde me encontrar</h3>
+              <div className="contact-list">
+                {c.address && (
+                  <div className="contact-item wide">
+                    <span className="icon-circle"><MapPin aria-hidden /></span>
+                    <div>
+                      <small>Endereço</small>
+                      {mapHref ? (
+                        <a href={mapHref} target="_blank" rel="noopener noreferrer">
+                          {c.address}
+                          {c.city && <><br />{c.city}</>}
+                        </a>
+                      ) : (
+                        <span>{c.address}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
-              {c.whatsapp && (
-                <div className="contact-item">
-                  <span className="icon-circle"><MessageCircle aria-hidden /></span>
-                  <div>
-                    <small>WhatsApp</small>
-                    <a href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)} target="_blank" rel="noopener noreferrer">
-                      {formatPhone(c.whatsapp)}
-                    </a>
-                  </div>
-                </div>
-              )}
-              {c.instagram && (
-                <div className="contact-item">
-                  <span className="icon-circle"><Instagram aria-hidden /></span>
-                  <div>
-                    <small>Instagram</small>
-                    <a href={instagramUrl(c.instagram)} target="_blank" rel="noopener noreferrer">
-                      {instagramHandle(c.instagram)}
-                    </a>
-                  </div>
-                </div>
-              )}
-              {c.email && (
-                <div className="contact-item wide">
-                  <span className="icon-circle"><Mail aria-hidden /></span>
-                  <div>
-                    <small>E-mail</small>
-                    <a href={`mailto:${c.email}`}>{c.email}</a>
-                  </div>
-                </div>
-              )}
-            </div>
-            {(mapHref || c.whatsapp) && (
-              <div className="contact-actions">
-                {mapHref && (
-                  <ButtonAnchor variant="soft" href={mapHref} target="_blank" rel="noopener noreferrer" icon={<Navigation />}>
-                    Como chegar
-                  </ButtonAnchor>
                 )}
                 {c.whatsapp && (
-                  <ButtonAnchor
-                    variant="secondary"
-                    href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    icon={<MessageCircle />}
-                  >
-                    Chamar no WhatsApp
-                  </ButtonAnchor>
+                  <div className="contact-item">
+                    <span className="icon-circle"><MessageCircle aria-hidden /></span>
+                    <div>
+                      <small>WhatsApp</small>
+                      <a href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)} target="_blank" rel="noopener noreferrer">
+                        {formatPhone(c.whatsapp)}
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {c.instagram && (
+                  <div className="contact-item">
+                    <span className="icon-circle"><Instagram aria-hidden /></span>
+                    <div>
+                      <small>Instagram</small>
+                      <a href={instagramUrl(c.instagram)} target="_blank" rel="noopener noreferrer">
+                        {instagramHandle(c.instagram)}
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {c.email && (
+                  <div className="contact-item wide">
+                    <span className="icon-circle"><Mail aria-hidden /></span>
+                    <div>
+                      <small>E-mail</small>
+                      <a href={`mailto:${c.email}`}>{c.email}</a>
+                    </div>
+                  </div>
                 )}
               </div>
-            )}
-          </Reveal>
+              {(mapHref || c.whatsapp) && (
+                <div className="contact-actions">
+                  {mapHref && (
+                    <ButtonAnchor variant="soft" href={mapHref} target="_blank" rel="noopener noreferrer" icon={<Navigation />}>
+                      Como chegar
+                    </ButtonAnchor>
+                  )}
+                  {c.whatsapp && (
+                    <ButtonAnchor
+                      variant="secondary"
+                      href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      icon={<MessageCircle />}
+                    >
+                      Chamar no WhatsApp
+                    </ButtonAnchor>
+                  )}
+                </div>
+              )}
+            </Reveal>
+          )}
           <Reveal className="card contact-card hours-card" delay={180}>
             <h3 className="row" style={{ gap: 10 }}>
               <Clock size={22} color="var(--accent)" aria-hidden /> Horário de atendimento

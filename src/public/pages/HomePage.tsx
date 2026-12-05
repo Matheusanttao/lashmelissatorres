@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, CalendarHeart, ChevronRight, Clock
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { usePublicGallery, usePublicServices } from '@/hooks/usePublicData';
 import { formatDuration, formatMoney, SERVICE_TYPE_LABEL } from '@/lib/format';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import type { Service } from '@/lib/types';
 import { LashMark, Photo } from '@/components/ui/Brand';
 import { ButtonLink } from '@/components/ui/Button';
@@ -97,7 +98,17 @@ function Cover() {
 /** Faixa deslizante com os procedimentos, logo abaixo da capa. Decorativa. */
 function Marquee() {
   const { services, loading } = usePublicServices();
-  const names = Array.from(new Set(services.map((s) => s.name.trim()).filter(Boolean))).slice(0, 6);
+  // Sem repetir nomes que só mudam nas maiúsculas ("Volume brasileiro" / "Volume Brasileiro").
+  const seen = new Set<string>();
+  const names = services
+    .map((s) => s.name.trim())
+    .filter((n) => {
+      const key = n.toLocaleLowerCase('pt-BR');
+      if (!n || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 6);
   let words = [...names, 'Cuidado', 'Delicadeza', 'Acolhimento'];
   // Garante uma linha mais larga que a tela, para o laço não mostrar buracos.
   while (words.length < 10) words = [...words, ...words];
@@ -121,35 +132,57 @@ function Marquee() {
   );
 }
 
-/** Procedimento em destaque: foto alta, número e informações sem caixa. */
-function ServiceTile({ service, index, demo }: { service: Service; index: number; demo?: boolean }) {
+/**
+ * Procedimento em destaque. Com foto: foto alta e informações sem caixa.
+ * Sem foto: cartão tipográfico, para não encher a página de imagens provisórias.
+ */
+function ServiceTile({ service, index, demo, withPhoto }: { service: Service; index: number; demo?: boolean; withPhoto: boolean }) {
   const to = demo ? '/agendar' : `/agendar?servico=${service.id}`;
+  const num = String(index + 1).padStart(2, '0');
+  const body = (
+    <div className="svc-body">
+      <span className="svc-type">{SERVICE_TYPE_LABEL[service.type]}</span>
+      <h3>{service.name}</h3>
+      {service.description && <p>{service.description}</p>}
+      <div className="svc-foot">
+        <div className="svc-meta">
+          <span className="svc-price">
+            {service.price_is_from && <small>a partir de</small>}
+            {formatMoney(service.price_cents)}
+          </span>
+          <span className="svc-time">
+            <Clock aria-hidden /> {formatDuration(service.duration_minutes)}
+          </span>
+        </div>
+        <Link to={to} className="svc-go" aria-label={`Agendar ${service.name}`}>
+          <ArrowUpRight aria-hidden />
+        </Link>
+      </div>
+    </div>
+  );
+
+  if (!withPhoto) {
+    return (
+      <Reveal className="svc svc-text" delay={index * 110}>
+        <div className="svc-card">
+          <div className="svc-card-top">
+            <span className="svc-num" aria-hidden>{num}</span>
+            {demo ? <span className="badge badge-demo">Exemplo</span> : <LashMark size={30} className="svc-card-mark" />}
+          </div>
+          {body}
+        </div>
+      </Reveal>
+    );
+  }
+
   return (
     <Reveal className="svc" delay={index * 110}>
       <Link to={to} className="svc-media" tabIndex={-1} aria-hidden>
-        <Photo src={service.image_url} alt="" seed={index} demoLabel={service.image_url ? null : 'Imagem ilustrativa'} />
-        <span className="svc-num">{String(index + 1).padStart(2, '0')}</span>
+        <Photo src={service.image_url} alt="" seed={index} />
+        <span className="svc-num">{num}</span>
         {demo && <span className="badge badge-demo">Exemplo</span>}
       </Link>
-      <div className="svc-body">
-        <span className="svc-type">{SERVICE_TYPE_LABEL[service.type]}</span>
-        <h3>{service.name}</h3>
-        {service.description && <p>{service.description}</p>}
-        <div className="svc-foot">
-          <div className="svc-meta">
-            <span className="svc-price">
-              {service.price_is_from && <small>a partir de</small>}
-              {formatMoney(service.price_cents)}
-            </span>
-            <span className="svc-time">
-              <Clock aria-hidden /> {formatDuration(service.duration_minutes)}
-            </span>
-          </div>
-          <Link to={to} className="svc-go" aria-label={`Agendar ${service.name}`}>
-            <ArrowUpRight aria-hidden />
-          </Link>
-        </div>
-      </div>
+      {body}
     </Reveal>
   );
 }
@@ -158,6 +191,8 @@ function FeaturedServices() {
   const { services, isDemo, loading } = usePublicServices();
   const featured = services.filter((s) => s.featured);
   const list = (featured.length ? featured : services).slice(0, 3);
+  // Fotos só quando todos os destaques têm: misturar foto e cartão desalinha a fileira.
+  const withPhoto = list.length > 0 && list.every((s) => !!s.image_url);
   return (
     <section className="section home-services">
       <div className="container">
@@ -174,8 +209,8 @@ function FeaturedServices() {
         />
         <div className={`svc-grid count-${list.length || 3}`}>
           {loading
-            ? [0, 1, 2].map((i) => <Skeleton key={i} h={520} r={28} />)
-            : list.map((s, i) => <ServiceTile key={s.id} service={s} index={i} demo={isDemo} />)}
+            ? [0, 1, 2].map((i) => <Skeleton key={i} h={480} r={28} />)
+            : list.map((s, i) => <ServiceTile key={s.id} service={s} index={i} demo={isDemo} withPhoto={withPhoto} />)}
         </div>
       </div>
     </section>
@@ -211,17 +246,37 @@ function Seal({ role, studio }: { role: string; studio: string }) {
   );
 }
 
+/** Iniciais do nome: "Melissa Torres" → "MT". */
+function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : '';
+  return (first + last).toLocaleUpperCase('pt-BR');
+}
+
 function About() {
   const { content } = useSiteContent();
   const a = content.about;
-  const firstName = a.name.trim().split(/\s+/)[0];
+  // Sem o nome da profissional, assina com o nome do estúdio.
+  const name = a.name.trim() || content.studioName.trim();
+  const firstName = name.split(/\s+/)[0];
   return (
     <section className="section home-about">
       <div className="container about-grid">
         <Reveal className="about-media">
           <span className="about-frame" aria-hidden />
           <div className="arch">
-            <Photo src={a.photo} alt={a.name} seed={3} />
+            {a.photo ? (
+              <Photo src={a.photo} alt={name} seed={3} />
+            ) : (
+              // Sem foto: monograma no lugar de uma imagem provisória.
+              <div className="arch-monogram" role="img" aria-label={name}>
+                <LashMark size={46} className="arch-monogram-mark" />
+                <span className="arch-monogram-letters">{initials(name)}</span>
+                {a.role && <span className="arch-monogram-role">{a.role}</span>}
+              </div>
+            )}
           </div>
           <Seal role={a.role} studio={content.studioName} />
         </Reveal>
@@ -231,8 +286,8 @@ function About() {
           <p className="about-text pre-line">{a.text}</p>
           <div className="about-foot">
             <div className="signature">
-              {a.name}
-              <small>{a.role}</small>
+              {name}
+              {a.role && <small>{a.role}</small>}
             </div>
             <ButtonLink to="/agendar" variant="secondary" iconRight={<ArrowRight />}>
               {firstName ? `Agendar com ${firstName}` : 'Agendar horário'}
@@ -253,34 +308,44 @@ const SPACE_VALUES = [
 function Space() {
   const { content } = useSiteContent();
   const s = content.space;
-  const photos = [s.photos[0] ?? null, s.photos[1] ?? null];
+  const photos = s.photos.filter(Boolean).slice(0, 2);
+  const values = (
+    <ol className="values">
+      {SPACE_VALUES.map((v, i) => (
+        <li key={v.title} className="value">
+          <span className="value-num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <strong>{v.title}</strong>
+            <span>{v.text}</span>
+          </div>
+          <v.icon className="value-icon" aria-hidden />
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <section className="section section-nude home-space">
-      <div className="container space-grid">
+      <div className={`container space-grid ${photos.length ? '' : 'no-photos'}`}>
         <Reveal className="space-copy">
           <span className="eyebrow">O espaço</span>
           <h2>{s.title}</h2>
           <p className="pre-line">{s.text}</p>
-          <ol className="values">
-            {SPACE_VALUES.map((v, i) => (
-              <li key={v.title} className="value">
-                <span className="value-num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <strong>{v.title}</strong>
-                  <span>{v.text}</span>
-                </div>
-                <v.icon className="value-icon" aria-hidden />
-              </li>
+          {photos.length > 0 && values}
+        </Reveal>
+        {photos.length > 0 ? (
+          <Reveal className={`space-photos count-${photos.length}`} delay={120}>
+            {photos.map((p, i) => (
+              <div key={i} className={i === 0 ? 'space-photo main' : 'space-photo side'}>
+                <Photo src={p} alt={`Espaço do ${content.studioName}`} seed={i + 5} />
+              </div>
             ))}
-          </ol>
-        </Reveal>
-        <Reveal className="space-photos" delay={120}>
-          {photos.map((p, i) => (
-            <div key={i} className={i === 0 ? 'space-photo main' : 'space-photo side'}>
-              <Photo src={p} alt={`Espaço do ${content.studioName}`} seed={i + 5} />
-            </div>
-          ))}
-        </Reveal>
+          </Reveal>
+        ) : (
+          // Sem fotos do espaço: os diferenciais ocupam a coluna da direita.
+          <Reveal className="space-values" delay={120}>
+            {values}
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -292,6 +357,8 @@ function GalleryPreview() {
   const featured = items.filter((i) => i.featured);
   // Cinco fotos montam o mosaico: uma grande e quatro menores.
   const list = (featured.length >= 5 ? featured : items).slice(0, 5);
+  // Site no ar sem fotos publicadas: a seção sai, em vez de mostrar quadros de exemplo.
+  if (isSupabaseConfigured && !isLoading && !list.length) return null;
   return (
     <section className="section home-gallery">
       <div className="container">
