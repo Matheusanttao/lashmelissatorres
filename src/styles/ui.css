@@ -72,6 +72,22 @@
 }
 .btn-whatsapp:hover:not(:disabled) { background: #276b4d; }
 
+/* Para usar sobre fotos e fundos escuros (capa do site) */
+.btn-light {
+  background: #fff8f5;
+  color: var(--accent);
+  box-shadow: 0 16px 34px -16px rgba(20, 8, 12, 0.55);
+}
+.btn-light:hover:not(:disabled) { background: #fff; color: var(--accent-hover); }
+.btn-glass {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff8f5;
+  border-color: rgba(255, 255, 255, 0.38);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.btn-glass:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.6); }
+
 .btn-sm { --btn-h: 36px; padding: 0 14px; font-size: 0.86rem; }
 .btn-sm svg { width: 16px; height: 16px; }
 .btn-lg { --btn-h: 54px; padding: 0 30px; font-size: 1rem; }

@@ -134,6 +134,8 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  // Na página inicial, o cabeçalho fica transparente sobre a capa até rolar.
+  const onCover = location.pathname === '/' && !scrolled && !open;
 
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
@@ -147,7 +149,7 @@ function Header() {
   }, [open]);
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+    <header className={['site-header', scrolled && 'scrolled', onCover && 'on-cover'].filter(Boolean).join(' ')}>
       <div className="container">
         <Link to="/" aria-label={`${content.studioName} — início`}>
           <Logo name={content.studioName} logoUrl={content.logo} />

@@ -1,4 +1,5 @@
-import { ArrowRight, CalendarHeart, Heart, Leaf, MessageCircle, ShieldCheck, Sparkles, Clock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CalendarHeart, Heart, Leaf, MessageCircle, ShieldCheck, Clock } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { usePublicGallery, usePublicServices } from '@/hooks/usePublicData';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -21,24 +22,134 @@ function Tagline({ text }: { text: string }) {
   );
 }
 
-function Hero() {
-  const { content } = useSiteContent();
+/** Pontos dos cílios ao longo da pálpebra (curva quadrática). */
+const LID = { x0: 170, y0: 352, cx: 300, cy: 468, x1: 430, y1: 352 };
+const LASHES = Array.from({ length: 13 }, (_, i) => {
+  const t = 0.05 + (i / 12) * 0.9;
+  const u = 1 - t;
+  const x = u * u * LID.x0 + 2 * u * t * LID.cx + t * t * LID.x1;
+  const y = u * u * LID.y0 + 2 * u * t * LID.cy + t * t * LID.y1;
+  // Tangente e normal (apontando para fora da pálpebra).
+  const tx = 2 * u * (LID.cx - LID.x0) + 2 * t * (LID.x1 - LID.cx);
+  const ty = 2 * u * (LID.cy - LID.y0) + 2 * t * (LID.y1 - LID.cy);
+  const len = Math.hypot(tx, ty);
+  const nx = -ty / len;
+  const ny = tx / len;
+  const size = 30 + Math.sin(t * Math.PI) * 26;
+  const curl = (t - 0.5) * size * 0.9;
+  const ex = x + nx * size + (tx / len) * curl;
+  const ey = y + ny * size + (ty / len) * curl;
+  const qx = x + nx * size * 0.6;
+  const qy = y + ny * size * 0.6;
+  const f = (n: number) => n.toFixed(1);
+  return `M${f(x)} ${f(y)}Q${f(qx)} ${f(qy)} ${f(ex)} ${f(ey)}`;
+});
+
+const STAR = 'M0-10C1.2-3 3-1.2 10 0 3 1.2 1.2 3 0 10-1.2 3-3 1.2-10 0-3-1.2-1.2-3 0-10Z';
+const STARS = [
+  { x: 470, y: 210, s: 1.1, d: 0 },
+  { x: 128, y: 268, s: 0.7, d: 1.4 },
+  { x: 520, y: 470, s: 0.55, d: 2.3 },
+  { x: 205, y: 150, s: 0.45, d: 0.8 },
+];
+
+/** Arte da capa usada enquanto não há foto: arco, pálpebra com cílios e brilhos. */
+function CoverArt() {
   return (
-    <section className="hero">
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <span className="hero-studio">{content.studioName}</span>
+    <svg className="cover-art" viewBox="0 0 600 700" preserveAspectRatio="xMidYMax meet" aria-hidden>
+      <defs>
+        <linearGradient id="cover-arch-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".16" />
+          <stop offset=".6" stopColor="#fff" stopOpacity=".05" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="cover-glow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stopColor="#fff" stopOpacity=".34" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path className="cover-arch-outer" d="M48 700V290a252 252 0 0 1 504 0v410" />
+      <path className="cover-arch" d="M86 700V292a214 214 0 0 1 428 0v408Z" fill="url(#cover-arch-fill)" />
+      <circle cx="300" cy="380" r="190" fill="url(#cover-glow)" />
+      <g className="cover-lash">
+        <path pathLength={1} d={`M${LID.x0} ${LID.y0}Q${LID.cx} ${LID.cy} ${LID.x1} ${LID.y1}`} strokeWidth="2.6" />
+        {LASHES.map((d, i) => (
+          <path key={i} pathLength={1} d={d} strokeWidth="1.7" style={{ animationDelay: `${0.9 + i * 0.05}s` }} />
+        ))}
+      </g>
+      <g className="cover-stars">
+        {STARS.map((s, i) => (
+          <g key={i} transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
+            <path d={STAR} style={{ animationDelay: `${s.d}s` }} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** Capa da página inicial: ocupa a tela inteira, com foto ou com a arte da marca. */
+function Cover() {
+  const { content } = useSiteContent();
+  const ref = useRef<HTMLElement>(null);
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = content.heroImage && !photoFailed ? content.heroImage : null;
+
+  useEffect(() => {
+    setPhotoLoaded(false);
+    setPhotoFailed(false);
+  }, [content.heroImage]);
+
+  const goToContent = () => {
+    const el = ref.current;
+    if (!el) return;
+    const header = document.querySelector<HTMLElement>('.site-header');
+    window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - (header?.offsetHeight ?? 0) });
+  };
+
+  return (
+    <section ref={ref} className={`cover ${photo ? 'has-photo' : 'has-art'}`}>
+      <div className="cover-bg" aria-hidden>
+        {photo && (
+          <img
+            src={photo}
+            alt=""
+            className={`cover-photo ${photoLoaded ? 'is-loaded' : ''}`}
+            decoding="async"
+            onLoad={() => setPhotoLoaded(true)}
+            onError={() => setPhotoFailed(true)}
+          />
+        )}
+      </div>
+
+      {!photo && (
+        <div className="cover-visual">
+          <CoverArt />
+          <div className="float-card cover-card">
+            <span className="icon-circle"><CalendarHeart aria-hidden /></span>
+            <span>
+              <strong>Agenda online</strong>
+              horários livres em tempo real
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div className="container cover-inner">
+        <div className="cover-copy">
+          <span className="cover-eyebrow">{content.studioName}</span>
           <h1>
             <Tagline text={content.tagline} />
           </h1>
-          <p className="hero-text">{content.heroText}</p>
-          <div className="hero-actions">
-            <ButtonLink to="/agendar" size="lg" icon={<CalendarHeart />}>
+          {content.heroText && <p className="cover-text">{content.heroText}</p>}
+          <div className="cover-actions">
+            <ButtonLink to="/agendar" variant="light" size="lg" icon={<CalendarHeart />}>
               Agendar meu horário
             </ButtonLink>
             {content.contact.whatsapp && (
               <ButtonAnchor
-                variant="secondary"
+                variant="glass"
                 size="lg"
                 href={whatsappLink(content.contact.whatsapp, WHATSAPP_GREETING)}
                 target="_blank"
@@ -49,33 +160,18 @@ function Hero() {
               </ButtonAnchor>
             )}
           </div>
-          <div className="hero-trust">
+          <div className="cover-trust">
             <span><ShieldCheck aria-hidden /> Materiais hipoalergênicos</span>
             <span><Leaf aria-hidden /> Biossegurança</span>
             <span><Heart aria-hidden /> Atendimento individual</span>
           </div>
         </div>
-        <div className="hero-media">
-          <div className="arch-outline" aria-hidden />
-          <div className="arch">
-            <Photo src={content.heroImage} alt={`Trabalho de ${content.studioName}`} seed={1} eager />
-          </div>
-          <div className="float-card one">
-            <span className="icon-circle"><CalendarHeart aria-hidden /></span>
-            <span>
-              <strong>Agenda online</strong>
-              horários livres em tempo real
-            </span>
-          </div>
-          <div className="float-card two">
-            <span className="icon-circle"><Sparkles aria-hidden /></span>
-            <span>
-              <strong>Olhar natural</strong>
-              leve e confortável
-            </span>
-          </div>
-        </div>
       </div>
+
+      <button type="button" className="cover-scroll" onClick={goToContent} aria-label="Ir para o conteúdo">
+        <span>Conheça</span>
+        <span className="cover-scroll-line" aria-hidden />
+      </button>
     </section>
   );
 }
@@ -226,7 +322,7 @@ function GalleryPreview() {
 export default function HomePage() {
   return (
     <>
-      <Hero />
+      <Cover />
       <FeaturedServices />
       <HowItWorks />
       <About />
