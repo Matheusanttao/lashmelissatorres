@@ -152,7 +152,7 @@ function Header() {
     <header className={['site-header', scrolled && 'scrolled', onCover && 'on-cover', open && 'menu-open'].filter(Boolean).join(' ')}>
       <div className="container">
         <Link to="/" aria-label={`${content.studioName} — início`}>
-          <Logo name={content.studioName} logoUrl={content.logo} />
+          <Logo name={content.studioName} logoUrl={content.logo} subtitle={content.about.role} />
         </Link>
         <nav className="nav-links" aria-label="Principal">
           {NAV.map((n) => (
@@ -186,7 +186,7 @@ function Header() {
       {open && (
         <div className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="mobile-menu-head">
-            <Logo name={content.studioName} logoUrl={content.logo} />
+            <Logo name={content.studioName} logoUrl={content.logo} subtitle={content.about.role} />
             <IconButton label="Fechar menu" onClick={() => setOpen(false)}>
               <X />
             </IconButton>
@@ -232,7 +232,7 @@ function Footer() {
       <div className="container">
         <div className={`footer-grid ${hasContact ? '' : 'no-contact'}`}>
           <div className="stack" style={{ '--gap': '14px' } as React.CSSProperties}>
-            <Logo name={content.studioName} logoUrl={content.logo} />
+            <Logo name={content.studioName} logoUrl={content.logo} subtitle={content.about.role} />
             <p className="muted small" style={{ maxWidth: 340 }}>
               {content.tagline}
             </p>

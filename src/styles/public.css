@@ -3,28 +3,53 @@
    ===================================================================== */
 
 /* ---------- Marca --------------------------------------------------- */
-.logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { display: inline-flex; align-items: center; gap: 14px; min-width: 0; }
+/* Marca numa moldura redonda de linha fina */
 .logo-mark {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   flex: none;
+  border: 1px solid var(--accent-line);
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #fff 0, var(--blush) 75%);
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+  transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 .logo-img { width: auto; height: 44px; max-width: 150px; object-fit: contain; }
+.logo-text { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
+/* Nome em versalete espaçado */
 .logo-name {
+  /* compensa o espaço que o letter-spacing deixa depois da última letra */
+  margin-right: -0.2em;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.2rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 0.3s var(--ease);
+}
+.logo-sub {
+  margin-top: 7px;
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transition: color 0.3s var(--ease);
+}
+@media (max-width: 400px) {
+  .logo { gap: 11px; }
+  .logo-mark { width: 40px; height: 40px; }
+  .logo-mark svg { width: 30px; height: 30px; }
+  .logo-name { font-size: 1.02rem; letter-spacing: 0.16em; }
+  .logo-sub { font-size: 0.55rem; letter-spacing: 0.36em; }
 }
 
 /* Ilustração de demonstração */
@@ -174,6 +199,8 @@
 /* Transparente sobre a capa da página inicial (só a barra, não o menu do celular) */
 .site-header.on-cover::before { opacity: 0; }
 .site-header.on-cover > .container .logo-name { color: #fff8f5; }
+.site-header.on-cover > .container .logo-sub { color: rgba(255, 243, 239, 0.72); }
+.site-header.on-cover > .container .logo-mark { border-color: rgba(255, 255, 255, 0.42); color: #fff8f5; }
 .site-header.on-cover .nav-links a { color: rgba(255, 246, 243, 0.8); }
 .site-header.on-cover .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
 .site-header.on-cover .nav-links a.active { color: #fff; }

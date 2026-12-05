@@ -2,7 +2,10 @@ import { useState, type CSSProperties } from 'react';
 import type { AppointmentStatus } from '@/lib/types';
 import { STATUS_LABEL } from '@/lib/format';
 
-/** Marca delicada: pálpebra fechada com cílios. */
+/**
+ * Marca: olho fechado com o traço do delineado subindo no canto e cílios
+ * curvos abrindo em leque, mais longos no canto externo.
+ */
 export function LashMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg
@@ -13,26 +16,50 @@ export function LashMark({ size = 32, className }: { size?: number; className?: 
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden
     >
-      <path d="M7 22c9 9.5 25 9.5 34 0" strokeWidth="2.2" />
-      <path d="M12.5 27.2 10 31.6M17.6 29.7l-1.4 4.9M24 30.6v5.2M30.4 29.7l1.4 4.9M35.5 27.2l2.5 4.4" strokeWidth="1.8" />
-      <path d="M24 12.5c1.6 2.3 3.6 3.4 6 3.5-2.4.1-4.4 1.2-6 3.5-1.6-2.3-3.6-3.4-6-3.5 2.4-.1 4.4-1.2 6-3.5Z" strokeWidth="1.2" fill="currentColor" fillOpacity=".12" />
+      <g transform="translate(-1.5 -0.5)">
+        <path d="M7 17Q23 37 39 17q2.6-1.2 4.4-4.6" strokeWidth="1.9" />
+        <path
+          d="M10.2 20.6Q7.31 23.49 4.42 24.14M14.57 24.23Q11.72 28.56 9.06 30.62M18.95 26.36Q17.13 32.09 15.82 35.54M23.32 27Q23.48 33.54 24.51 37.53M27.69 26.14Q30.03 32.52 33.5 35.69M32.07 23.79Q35.96 29.28 41.06 30.73M36.44 19.94Q40.95 24.24 46.59 23.84"
+          strokeWidth="1.4"
+        />
+      </g>
     </svg>
   );
 }
 
-export function Logo({ name, logoUrl, compact }: { name: string; logoUrl?: string | null; compact?: boolean }) {
+/**
+ * Logo: marca numa moldura redonda fina, nome em versalete espaçado e,
+ * opcionalmente, um subtítulo pequeno ("Lash designer").
+ */
+export function Logo({
+  name,
+  logoUrl,
+  compact,
+  subtitle,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  compact?: boolean;
+  subtitle?: string;
+}) {
   return (
     <span className={`logo ${compact ? 'compact' : ''}`}>
       {logoUrl ? (
         <img src={logoUrl} alt="" className="logo-img" />
       ) : (
         <span className="logo-mark">
-          <LashMark size={28} />
+          <LashMark size={34} />
         </span>
       )}
-      {!compact && <span className="logo-name">{name}</span>}
+      {!compact && (
+        <span className="logo-text">
+          <span className="logo-name">{name}</span>
+          {subtitle?.trim() && <span className="logo-sub">{subtitle.trim()}</span>}
+        </span>
+      )}
     </span>
   );
 }
