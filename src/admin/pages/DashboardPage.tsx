@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BellRing, CalendarCheck2, CalendarPlus, CalendarRange, CircleCheck, Clock, Hourglass, Lock, Sparkles, UserPlus, Users,
-  Wallet, CalendarHeart, MessageSquareText,
+  ArrowRight, ArrowUpRight, BellRing, CalendarCheck2, CalendarPlus, CalendarRange, CircleCheck, Clock, Hourglass, Lock, Sparkles, UserPlus, Users,
+  Wallet, CalendarHeart, MessageSquareText, Star,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -20,6 +20,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Checkbox } from '@/components/ui/Field';
 import { useToast } from '@/components/ui/Toast';
+import { useSiteContent } from '@/hooks/useSiteContent';
 
 function greeting() {
   const h = Number(fmt(new Date(), 'H'));
@@ -51,6 +52,7 @@ function sumRecebido(list: Appointment[]) {
 
 export default function DashboardPage() {
   const actions = useAdminActions();
+  const { content } = useSiteContent();
   const invalidate = useInvalidate();
   const toast = useToast();
   const today = todayKey();
@@ -97,59 +99,110 @@ export default function DashboardPage() {
     }
   }
 
+  const firstName = content.about.name?.trim().split(/\s+/)[0] ?? '';
+  const activeToday = todays.filter((a) => ACTIVE_STATUSES.includes(a.status)).length;
+
   return (
     <>
       <PageHeader
-        title={`${greeting()}!`}
-        subtitle={capitalize(formatLongDate(new Date()))}
+        eyebrow={content.studioName}
+        title={firstName ? `${greeting()}, ${firstName}!` : `${greeting()}!`}
+        subtitle={`${capitalize(formatLongDate(new Date()))} · Acompanhe o seu estúdio por aqui`}
         actions={
-          <ButtonLink to="/admin/agenda" variant="secondary" icon={<CalendarRange />}>
-            Abrir agenda
-          </ButtonLink>
+          <>
+            <ButtonLink to="/admin/agenda" variant="secondary" icon={<CalendarRange />}>
+              Abrir agenda
+            </ButtonLink>
+            <Button icon={<CalendarPlus />} onClick={() => actions.newAppointment()}>
+              Novo agendamento
+            </Button>
+          </>
         }
       />
 
-      <div className="quick">
-        <button type="button" className="action-tile" onClick={() => actions.newAppointment()}>
-          <span className="icon-circle"><CalendarPlus aria-hidden /></span>
-          <span>Novo agendamento<small>Marcar um horário manualmente</small></span>
-        </button>
-        <button type="button" className="action-tile" onClick={() => actions.newClient()}>
-          <span className="icon-circle"><UserPlus aria-hidden /></span>
-          <span>Nova cliente<small>Cadastro rápido</small></span>
-        </button>
-        <button type="button" className="action-tile" onClick={() => actions.newBlock()}>
-          <span className="icon-circle"><Lock aria-hidden /></span>
-          <span>Bloquear horário<small>Compromisso, folga ou férias</small></span>
-        </button>
-        <button type="button" className="action-tile" onClick={() => actions.shareSlots()}>
-          <span className="icon-circle"><MessageSquareText aria-hidden /></span>
-          <span>Divulgar horários<small>Mensagem com os horários livres</small></span>
-        </button>
-      </div>
-
       <div className="stats">
         <div className="card stat highlight">
-          <span className="stat-label"><CalendarCheck2 aria-hidden /> Atendimentos hoje</span>
-          <span className="stat-value">{appts.isLoading ? '–' : todays.filter((a) => ACTIVE_STATUSES.includes(a.status)).length}</span>
-          <span className="stat-sub">{nextToday ? `Próximo às ${formatTime(nextToday.starts_at)}` : 'Nenhum a seguir hoje'}</span>
+          <span className="stat-icon"><CalendarCheck2 aria-hidden /></span>
+          <span className="stat-body">
+            <span className="stat-label">Atendimentos hoje</span>
+            <span className="stat-value">{appts.isLoading ? '–' : activeToday}</span>
+            <span className="stat-sub">{nextToday ? `Próximo às ${formatTime(nextToday.starts_at)}` : 'Nenhum a seguir hoje'}</span>
+          </span>
         </div>
-        <div className={`card stat ${pending.data?.length ? 'warn' : ''}`}>
-          <span className="stat-label"><Hourglass aria-hidden /> Solicitações pendentes</span>
-          <span className="stat-value">{pending.isLoading ? '–' : pending.data?.length ?? 0}</span>
-          <span className="stat-sub">Aguardando sua confirmação</span>
+        <div className={`card stat tone-gold ${pending.data?.length ? 'warn' : ''}`}>
+          <span className="stat-icon"><Hourglass aria-hidden /></span>
+          <span className="stat-body">
+            <span className="stat-label">Solicitações pendentes</span>
+            <span className="stat-value">{pending.isLoading ? '–' : pending.data?.length ?? 0}</span>
+            <span className="stat-sub">Aguardando sua confirmação</span>
+          </span>
         </div>
-        <div className="card stat">
-          <span className="stat-label"><CalendarHeart aria-hidden /> Próximos 7 dias</span>
-          <span className="stat-value">{appts.isLoading ? '–' : upcoming.length}</span>
-          <span className="stat-sub">Agendamentos marcados</span>
+        <div className="card stat tone-lilac">
+          <span className="stat-icon"><CalendarHeart aria-hidden /></span>
+          <span className="stat-body">
+            <span className="stat-label">Próximos 7 dias</span>
+            <span className="stat-value">{appts.isLoading ? '–' : upcoming.length}</span>
+            <span className="stat-sub">Agendamentos marcados</span>
+          </span>
         </div>
-        <div className="card stat">
-          <span className="stat-label"><Users aria-hidden /> Total de clientes</span>
-          <span className="stat-value">{clients.isLoading ? '–' : clients.data}</span>
-          <span className="stat-sub"><Link to="/admin/clientes" className="link">Ver clientes</Link></span>
+        <div className="card stat tone-sage">
+          <span className="stat-icon"><Users aria-hidden /></span>
+          <span className="stat-body">
+            <span className="stat-label">Total de clientes</span>
+            <span className="stat-value">{clients.isLoading ? '–' : clients.data}</span>
+            <span className="stat-sub"><Link to="/admin/clientes" className="link">Ver clientes</Link></span>
+          </span>
         </div>
       </div>
+
+      <section className="panel" aria-labelledby="quick-title">
+        <div className="panel-head">
+          <h2 id="quick-title">Acesso rápido</h2>
+          <span className="pill-count">4</span>
+        </div>
+        <div className="module-grid">
+          <button type="button" className="module-card tone-rose featured" onClick={() => actions.newAppointment()}>
+            <span className="module-flag"><Star aria-hidden /> Mais usado</span>
+            <span className="module-icon"><CalendarPlus aria-hidden /></span>
+            <h3>Novo agendamento</h3>
+            <p>Marque um horário manualmente na agenda.</p>
+            <span className="module-foot">
+              <span className="module-meta"><CalendarCheck2 aria-hidden /> {appts.isLoading ? '–' : activeToday} hoje</span>
+              <span className="module-go">Agendar <ArrowRight aria-hidden /></span>
+            </span>
+          </button>
+          <button type="button" className="module-card tone-lilac" onClick={() => actions.newClient()}>
+            <span className="module-corner"><ArrowUpRight aria-hidden /></span>
+            <span className="module-icon"><UserPlus aria-hidden /></span>
+            <h3>Nova cliente</h3>
+            <p>Cadastro rápido com WhatsApp e preferências.</p>
+            <span className="module-foot">
+              <span className="module-meta"><Users aria-hidden /> {clients.isLoading ? '–' : clients.data} clientes</span>
+              <span className="module-go">Cadastrar <ArrowRight aria-hidden /></span>
+            </span>
+          </button>
+          <button type="button" className="module-card tone-gold" onClick={() => actions.newBlock()}>
+            <span className="module-corner"><ArrowUpRight aria-hidden /></span>
+            <span className="module-icon"><Lock aria-hidden /></span>
+            <h3>Bloquear horário</h3>
+            <p>Compromisso, folga ou férias sem atendimento.</p>
+            <span className="module-foot">
+              <span className="module-meta"><CalendarRange aria-hidden /> Agenda</span>
+              <span className="module-go">Bloquear <ArrowRight aria-hidden /></span>
+            </span>
+          </button>
+          <button type="button" className="module-card tone-sage" onClick={() => actions.shareSlots()}>
+            <span className="module-corner"><ArrowUpRight aria-hidden /></span>
+            <span className="module-icon"><MessageSquareText aria-hidden /></span>
+            <h3>Divulgar horários</h3>
+            <p>Mensagem pronta com os horários livres.</p>
+            <span className="module-foot">
+              <span className="module-meta"><MessageSquareText aria-hidden /> WhatsApp</span>
+              <span className="module-go">Gerar <ArrowRight aria-hidden /></span>
+            </span>
+          </button>
+        </div>
+      </section>
 
       <div className="dash-grid">
         <div className="stack" style={{ '--gap': '20px' } as React.CSSProperties}>
@@ -215,7 +268,7 @@ export default function DashboardPage() {
         <div className="stack" style={{ '--gap': '20px' } as React.CSSProperties}>
           <div className="card">
             <div className="card-head">
-              <h3 className="row" style={{ gap: 8 }}><Wallet size={20} color="var(--accent)" aria-hidden /> Valores</h3>
+              <h3 className="row" style={{ gap: 10 }}><span className="head-icon tone-rose"><Wallet aria-hidden /></span> Valores</h3>
             </div>
             {appts.isLoading ? (
               <div className="card-body"><Skeleton h={80} /></div>

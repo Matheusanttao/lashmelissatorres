@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarHeart, Heart, Leaf, MessageCircle, ShieldCheck, Clock } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarHeart, ChevronRight, Heart, Leaf, ShieldCheck, Clock } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { usePublicGallery, usePublicServices } from '@/hooks/usePublicData';
-import { whatsappLink } from '@/lib/whatsapp';
 import { Photo } from '@/components/ui/Brand';
-import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Feedback';
+import defaultCover from '@/assets/capa-padrao.webp';
 import { ContactSection, HowItWorks, Reveal, SectionHead, ServiceCard, Testimonials } from '../parts';
 import { DemoGallery, GalleryGrid } from '../GalleryView';
-import { WHATSAPP_GREETING } from '../PublicLayout';
 
 /** Destaca a última palavra da frase em itálico, como assinatura da marca. */
 function Tagline({ text }: { text: string }) {
@@ -22,79 +21,15 @@ function Tagline({ text }: { text: string }) {
   );
 }
 
-/** Pontos dos cílios ao longo da pálpebra (curva quadrática). */
-const LID = { x0: 170, y0: 352, cx: 300, cy: 468, x1: 430, y1: 352 };
-const LASHES = Array.from({ length: 13 }, (_, i) => {
-  const t = 0.05 + (i / 12) * 0.9;
-  const u = 1 - t;
-  const x = u * u * LID.x0 + 2 * u * t * LID.cx + t * t * LID.x1;
-  const y = u * u * LID.y0 + 2 * u * t * LID.cy + t * t * LID.y1;
-  // Tangente e normal (apontando para fora da pálpebra).
-  const tx = 2 * u * (LID.cx - LID.x0) + 2 * t * (LID.x1 - LID.cx);
-  const ty = 2 * u * (LID.cy - LID.y0) + 2 * t * (LID.y1 - LID.cy);
-  const len = Math.hypot(tx, ty);
-  const nx = -ty / len;
-  const ny = tx / len;
-  const size = 30 + Math.sin(t * Math.PI) * 26;
-  const curl = (t - 0.5) * size * 0.9;
-  const ex = x + nx * size + (tx / len) * curl;
-  const ey = y + ny * size + (ty / len) * curl;
-  const qx = x + nx * size * 0.6;
-  const qy = y + ny * size * 0.6;
-  const f = (n: number) => n.toFixed(1);
-  return `M${f(x)} ${f(y)}Q${f(qx)} ${f(qy)} ${f(ex)} ${f(ey)}`;
-});
-
-const STAR = 'M0-10C1.2-3 3-1.2 10 0 3 1.2 1.2 3 0 10-1.2 3-3 1.2-10 0-3-1.2-1.2-3 0-10Z';
-const STARS = [
-  { x: 470, y: 210, s: 1.1, d: 0 },
-  { x: 128, y: 268, s: 0.7, d: 1.4 },
-  { x: 520, y: 470, s: 0.55, d: 2.3 },
-  { x: 205, y: 150, s: 0.45, d: 0.8 },
-];
-
-/** Arte da capa usada enquanto não há foto: arco, pálpebra com cílios e brilhos. */
-function CoverArt() {
-  return (
-    <svg className="cover-art" viewBox="0 0 600 700" preserveAspectRatio="xMidYMax meet" aria-hidden>
-      <defs>
-        <linearGradient id="cover-arch-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".16" />
-          <stop offset=".6" stopColor="#fff" stopOpacity=".05" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="cover-glow" cx=".5" cy=".5" r=".5">
-          <stop offset="0" stopColor="#fff" stopOpacity=".34" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path className="cover-arch-outer" d="M48 700V290a252 252 0 0 1 504 0v410" />
-      <path className="cover-arch" d="M86 700V292a214 214 0 0 1 428 0v408Z" fill="url(#cover-arch-fill)" />
-      <circle cx="300" cy="380" r="190" fill="url(#cover-glow)" />
-      <g className="cover-lash">
-        <path pathLength={1} d={`M${LID.x0} ${LID.y0}Q${LID.cx} ${LID.cy} ${LID.x1} ${LID.y1}`} strokeWidth="2.6" />
-        {LASHES.map((d, i) => (
-          <path key={i} pathLength={1} d={d} strokeWidth="1.7" style={{ animationDelay: `${0.9 + i * 0.05}s` }} />
-        ))}
-      </g>
-      <g className="cover-stars">
-        {STARS.map((s, i) => (
-          <g key={i} transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
-            <path d={STAR} style={{ animationDelay: `${s.d}s` }} />
-          </g>
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-/** Capa da página inicial: ocupa a tela inteira, com foto ou com a arte da marca. */
+/** Capa da página inicial: foto em tela cheia com o texto sobre o lado esquerdo. */
 function Cover() {
-  const { content } = useSiteContent();
+  const { content, loading } = useSiteContent();
   const ref = useRef<HTMLElement>(null);
   const [photoLoaded, setPhotoLoaded] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
-  const photo = content.heroImage && !photoFailed ? content.heroImage : null;
+  // Sem foto cadastrada (ou se ela não carregar), usa a foto padrão do estúdio.
+  const custom = content.heroImage && !photoFailed ? content.heroImage : null;
+  const photo = custom ?? defaultCover;
 
   useEffect(() => {
     setPhotoLoaded(false);
@@ -109,32 +44,26 @@ function Cover() {
   };
 
   return (
-    <section ref={ref} className={`cover ${photo ? 'has-photo' : 'has-art'}`}>
+    <section ref={ref} className="cover">
       <div className="cover-bg" aria-hidden>
-        {photo && (
+        {/* Espera o conteúdo para não piscar a foto padrão antes da foto cadastrada. */}
+        {!loading && (
           <img
+            key={photo}
             src={photo}
             alt=""
-            className={`cover-photo ${photoLoaded ? 'is-loaded' : ''}`}
+            className={['cover-photo', !custom && 'is-default', photoLoaded && 'is-loaded'].filter(Boolean).join(' ')}
             decoding="async"
             onLoad={() => setPhotoLoaded(true)}
-            onError={() => setPhotoFailed(true)}
+            onError={() => {
+              if (custom) {
+                setPhotoLoaded(false);
+                setPhotoFailed(true);
+              }
+            }}
           />
         )}
       </div>
-
-      {!photo && (
-        <div className="cover-visual">
-          <CoverArt />
-          <div className="float-card cover-card">
-            <span className="icon-circle"><CalendarHeart aria-hidden /></span>
-            <span>
-              <strong>Agenda online</strong>
-              horários livres em tempo real
-            </span>
-          </div>
-        </div>
-      )}
 
       <div className="container cover-inner">
         <div className="cover-copy">
@@ -144,33 +73,22 @@ function Cover() {
           </h1>
           {content.heroText && <p className="cover-text">{content.heroText}</p>}
           <div className="cover-actions">
-            <ButtonLink to="/agendar" variant="light" size="lg" icon={<CalendarHeart />}>
+            <ButtonLink to="/agendar" variant="light" size="lg" icon={<CalendarHeart />} iconRight={<ChevronRight />}>
               Agendar meu horário
             </ButtonLink>
-            {content.contact.whatsapp && (
-              <ButtonAnchor
-                variant="glass"
-                size="lg"
-                href={whatsappLink(content.contact.whatsapp, WHATSAPP_GREETING)}
-                target="_blank"
-                rel="noopener noreferrer"
-                icon={<MessageCircle />}
-              >
-                Falar no WhatsApp
-              </ButtonAnchor>
-            )}
           </div>
-          <div className="cover-trust">
-            <span><ShieldCheck aria-hidden /> Materiais hipoalergênicos</span>
-            <span><Leaf aria-hidden /> Biossegurança</span>
-            <span><Heart aria-hidden /> Atendimento individual</span>
-          </div>
+          <ul className="cover-trust">
+            <li><ShieldCheck aria-hidden /> Materiais hipoalergênicos</li>
+            <li><Leaf aria-hidden /> Biossegurança</li>
+            <li><Heart aria-hidden /> Atendimento individual</li>
+          </ul>
         </div>
       </div>
 
       <button type="button" className="cover-scroll" onClick={goToContent} aria-label="Ir para o conteúdo">
-        <span>Conheça</span>
         <span className="cover-scroll-line" aria-hidden />
+        <span>Conheça</span>
+        <ArrowDown aria-hidden />
       </button>
     </section>
   );

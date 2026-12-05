@@ -9,6 +9,7 @@ import { BlockForm, type BlockDefaults } from './forms/BlockForm';
 import { ClientForm } from './forms/ClientForm';
 import { ReminderForm, type ReminderDefaults } from './forms/ReminderForm';
 import { SlotsMessage } from './forms/SlotsMessage';
+import { NewRequestsAlert } from './PendingRequests';
 
 interface Actions {
   newAppointment: (d?: AppointmentDefaults) => void;
@@ -49,8 +50,9 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
         qc.invalidateQueries({ queryKey: ['appointments'] });
         qc.invalidateQueries({ queryKey: ['admin-slots'] });
         const row = payload.new as Partial<Appointment> | undefined;
-        if (payload.eventType === 'INSERT' && row?.source === 'site') {
-          toast.success(row.status === 'pendente' ? 'Nova solicitação de agendamento pelo site.' : 'Novo agendamento confirmado pelo site.');
+        // Solicitações pendentes abrem o aviso com Confirmar/Recusar (NewRequestsAlert).
+        if (payload.eventType === 'INSERT' && row?.source === 'site' && row.status !== 'pendente') {
+          toast.success('Novo agendamento confirmado pelo site.');
         }
       })
       .subscribe();
@@ -80,6 +82,7 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={actions}>
       {children}
+      <NewRequestsAlert />
       <AppointmentDetails id={detailsId} onClose={() => setDetailsId(null)} onEdit={actions.editAppointment} />
       <AppointmentForm
         open={form?.kind === 'appt-form'}

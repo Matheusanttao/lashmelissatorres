@@ -49,6 +49,8 @@ export function useAppointment(id: string | null) {
 export function usePendingAppointments() {
   return useQuery({
     queryKey: ['appointments', 'pending'],
+    // O tempo real já avisa na hora; isto é só uma garantia caso ele esteja desligado.
+    refetchInterval: 60_000,
     queryFn: async () =>
       unwrap(
         await db()

@@ -8,6 +8,7 @@ import type { Reminder } from '@/lib/types';
 import { unwrap, useBookingSettings, useInvalidate, useMaintenanceSuggestions, useReminders } from '../api';
 import { useAdminActions } from '../AdminActions';
 import { PageHeader } from '../AdminLayout';
+import { ApprovalTasks } from '../PendingRequests';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { Button, ButtonAnchor, IconButton } from '@/components/ui/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
@@ -112,6 +113,8 @@ export default function RemindersPage() {
         subtitle="Organize o dia e acompanhe as manutenções das clientes."
         actions={<Button icon={<BellPlus />} onClick={() => actions.newReminder()}>Novo lembrete</Button>}
       />
+
+      <ApprovalTasks />
 
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-head">

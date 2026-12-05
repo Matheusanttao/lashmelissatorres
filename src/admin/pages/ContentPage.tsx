@@ -253,7 +253,7 @@ export default function ContentPage() {
               </div>
               <TextArea label="Texto de apresentação do banner" value={c.heroText} onChange={(e) => set('heroText', e.target.value)} maxLength={260} />
               <div className="form-grid">
-                <ImageUpload label="Foto da capa" value={c.heroImage} folder="site" aspect="16 / 9" onChange={(url) => set('heroImage', url)} hint="Cobre a tela inteira na abertura do site. Prefira uma foto na horizontal e nítida; o texto fica sobre o lado esquerdo. Sem foto, a capa usa uma arte nas cores da marca." />
+                <ImageUpload label="Foto da capa" value={c.heroImage} folder="site" aspect="16 / 9" onChange={(url) => set('heroImage', url)} hint="Cobre a tela inteira na abertura do site. Prefira uma foto na horizontal e nítida; o texto fica sobre o lado esquerdo. Sem foto, a capa usa a foto padrão do estúdio." />
                 <ImageUpload label="Logo" value={c.logo} folder="site" aspect="3 / 2" onChange={(url) => set('logo', url)} hint="PNG com fundo transparente fica melhor. Sem logo, usamos a marca delicada padrão." />
               </div>
               <div className="form-grid">

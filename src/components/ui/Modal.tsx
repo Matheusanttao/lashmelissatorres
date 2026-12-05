@@ -24,6 +24,8 @@ interface ModalProps {
 }
 
 let openCount = 0;
+/** Modais abertos, do mais antigo ao mais recente: o Esc fecha só o de cima. */
+const openStack: object[] = [];
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', persistent }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,9 +36,11 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     openCount++;
+    const token = {};
+    openStack.push(token);
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
+      if (e.key === 'Escape' && openStack[openStack.length - 1] === token) closeRef.current();
     };
     window.addEventListener('keydown', onKey);
     // Foco inicial no primeiro campo do modal.
@@ -50,6 +54,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       window.clearTimeout(t);
       window.removeEventListener('keydown', onKey);
       openCount--;
+      openStack.splice(openStack.indexOf(token), 1);
       if (openCount <= 0) document.body.style.overflow = '';
       previous?.focus?.({ preventScroll: true });
     };

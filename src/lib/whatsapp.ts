@@ -42,4 +42,6 @@ export const DEFAULT_TEMPLATES = {
     'Oi, {nome}! Passando para lembrar do seu horário de {servico} em {data} às {hora}. Venha sem maquiagem nos olhos, combinado? Te espero com carinho.',
   maintenance:
     'Oi, {nome}! Já está chegando a hora da manutenção dos seus cílios ({servico}). Quer que eu reserve um horário para você?',
+  decline:
+    'Oi, {nome}! Aqui é do {estudio}. Infelizmente não vou conseguir te atender em {data} às {hora}. Quer que eu te passe outros horários disponíveis?',
 };
