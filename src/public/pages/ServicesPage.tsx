@@ -5,7 +5,7 @@ import { SERVICE_TYPE_PLURAL } from '@/lib/format';
 import type { ServiceType } from '@/lib/types';
 import { Callout, EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Ornament } from '@/components/ui/Brand';
-import { ServiceCard } from '../parts';
+import { CtaBand, ServiceCard } from '../parts';
 
 const ORDER: ServiceType[] = ['aplicacao', 'manutencao', 'remocao'];
 
@@ -75,6 +75,11 @@ export default function ServicesPage() {
           )}
         </div>
       </section>
+
+      <CtaBand
+        title={<>Ficou em dúvida sobre qual <em>técnica</em> escolher?</>}
+        text="Me conte como você gosta do seu olhar e eu indico o efeito ideal — ou já reserve o seu horário."
+      />
     </>
   );
 }

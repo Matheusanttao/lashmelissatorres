@@ -7,6 +7,7 @@ import { Ornament } from '@/components/ui/Brand';
 import { Callout, EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { ButtonLink } from '@/components/ui/Button';
 import { DemoGallery, GalleryGrid } from '../GalleryView';
+import { CtaBand } from '../parts';
 
 export default function GalleryPage() {
   const { data, isLoading, error, refetch } = usePublicGallery();
@@ -83,6 +84,8 @@ export default function GalleryPage() {
           )}
         </div>
       </section>
+
+      <CtaBand title={<>Gostou do que viu? O próximo olhar pode ser o <em>seu</em>.</>} />
     </>
   );
 }

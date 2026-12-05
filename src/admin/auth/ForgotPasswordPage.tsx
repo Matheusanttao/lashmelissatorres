@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MailCheck, Send } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useSiteContent } from '@/hooks/useSiteContent';
+import { usePageTitle, useSiteContent } from '@/hooks/useSiteContent';
 import { friendlyError } from '@/lib/errors';
 import { isValidEmail } from '@/lib/format';
 import { Logo } from '@/components/ui/Brand';
@@ -11,6 +11,7 @@ import { Callout, EmptyState } from '@/components/ui/Feedback';
 
 export default function ForgotPasswordPage() {
   const { content } = useSiteContent();
+  usePageTitle('Recuperar senha');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

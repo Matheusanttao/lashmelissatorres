@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { CalendarHeart, Clock, MapPin, MessageCircle, Mail, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { CalendarCheck, CalendarHeart, Clock, Heart, MapPin, MessageCircle, Mail, Navigation, Quote, Sparkles } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { instagramHandle, instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -8,6 +8,40 @@ import type { PublicWorkingHours, Service } from '@/lib/types';
 import { InstagramIcon as Instagram, Ornament, Photo } from '@/components/ui/Brand';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { WHATSAPP_GREETING } from './PublicLayout';
+
+/**
+ * Mostra o elemento com um leve deslize quando ele entra na tela.
+ * Sem IntersectionObserver (navegadores antigos), aparece direto.
+ */
+export function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown]);
+  return { ref, className: `on-scroll ${shown ? 'is-visible' : ''}` };
+}
+
+export function Reveal({ children, className, delay = 0, style }: { children: ReactNode; className?: string; delay?: number; style?: CSSProperties }) {
+  const r = useReveal<HTMLDivElement>();
+  return (
+    <div ref={r.ref} className={[r.className, className].filter(Boolean).join(' ')} style={{ transitionDelay: delay ? `${delay}ms` : undefined, ...style }}>
+      {children}
+    </div>
+  );
+}
 
 export function SectionHead({
   eyebrow,
@@ -20,8 +54,9 @@ export function SectionHead({
   text?: ReactNode;
   center?: boolean;
 }) {
+  const r = useReveal<HTMLDivElement>();
   return (
-    <div className={`section-head ${center ? 'center' : ''}`}>
+    <div ref={r.ref} className={`section-head ${center ? 'center' : ''} ${r.className}`}>
       {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h2>{title}</h2>
       {center && <Ornament className="ornament" />}
@@ -178,6 +213,26 @@ export function ContactSection() {
                 </div>
               )}
             </div>
+            {(mapHref || c.whatsapp) && (
+              <div className="contact-actions">
+                {mapHref && (
+                  <ButtonAnchor variant="soft" href={mapHref} target="_blank" rel="noopener noreferrer" icon={<Navigation />}>
+                    Como chegar
+                  </ButtonAnchor>
+                )}
+                {c.whatsapp && (
+                  <ButtonAnchor
+                    variant="secondary"
+                    href={whatsappLink(c.whatsapp, WHATSAPP_GREETING)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    icon={<MessageCircle />}
+                  >
+                    Chamar no WhatsApp
+                  </ButtonAnchor>
+                )}
+              </div>
+            )}
           </div>
           <div className="stack" style={{ '--gap': '24px' } as React.CSSProperties}>
             <div className="card contact-card">
@@ -204,6 +259,124 @@ export function ContactSection() {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Três passos do agendamento, refletindo se a agenda confirma sozinha. */
+export function HowItWorks() {
+  const { autoApprove } = useSiteContent();
+  const steps = [
+    {
+      icon: Sparkles,
+      title: 'Escolha o procedimento',
+      text: 'Veja técnicas, duração e valores e escolha o efeito que combina com você.',
+    },
+    {
+      icon: CalendarCheck,
+      title: 'Reserve o seu horário',
+      text: autoApprove
+        ? 'Escolha um dia e um horário livre: a reserva é confirmada na hora.'
+        : 'Escolha um dia e um horário livre. A confirmação chega pelo WhatsApp.',
+    },
+    {
+      icon: Heart,
+      title: 'Relaxe e saia linda',
+      text: 'Deitada, de olhos fechados e sem pressa. Depois é só acordar pronta todos os dias.',
+    },
+  ];
+  return (
+    <section className="section how">
+      <div className="container">
+        <SectionHead
+          eyebrow="Como funciona"
+          title={<>Agendar é <em className="script">simples</em></>}
+          text="Em poucos minutos, sem troca de mensagens, você garante o seu horário."
+          center
+        />
+        <ol className="how-steps">
+          {steps.map((s, i) => (
+            <li key={s.title}>
+              <Reveal className="how-step" delay={i * 90}>
+                <span className="how-num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                <span className="icon-circle"><s.icon aria-hidden /></span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+        <div className="section-foot">
+          <ButtonLink to="/agendar" size="lg" icon={<CalendarHeart />}>
+            Ver horários livres
+          </ButtonLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Depoimentos cadastrados no painel. Sem nenhum, a seção não aparece. */
+export function Testimonials() {
+  const { content, isDemo } = useSiteContent();
+  const list = content.testimonials.filter((t) => t.text?.trim());
+  if (!list.length) return null;
+  return (
+    <section className="section section-blush">
+      <div className="container">
+        <SectionHead eyebrow="Depoimentos" title={<>Quem já passou <em className="script">por aqui</em></>} center />
+        <div className={`testimonials count-${Math.min(list.length, 3)}`}>
+          {list.map((t, i) => (
+            <Reveal key={i} delay={(i % 3) * 90}>
+              <figure className="testimonial">
+                {isDemo && <span className="badge badge-demo">Exemplo</span>}
+                <Quote className="testimonial-mark" aria-hidden />
+                <blockquote>{t.text}</blockquote>
+                <figcaption>
+                  <span className="avatar" aria-hidden>{t.name.trim().charAt(0).toUpperCase()}</span>
+                  <span>
+                    <strong>{t.name}</strong>
+                    {t.service && <small>{t.service}</small>}
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Faixa de chamada para agendar, usada no fim das páginas internas. */
+export function CtaBand({ title, text }: { title?: ReactNode; text?: string }) {
+  const { content } = useSiteContent();
+  const r = useReveal<HTMLDivElement>();
+  return (
+    <section className="section tight">
+      <div className="container">
+        <div ref={r.ref} className={`cta-band ${r.className}`}>
+          <div>
+            <h2>{title ?? <>Pronta para o seu novo <em>olhar</em>?</>}</h2>
+            <p>{text ?? 'Veja os horários livres e reserve em poucos cliques. Qualquer dúvida, é só chamar.'}</p>
+          </div>
+          <div className="cta-band-actions">
+            <ButtonLink to="/agendar" size="lg" icon={<CalendarHeart />}>Agendar meu horário</ButtonLink>
+            {content.contact.whatsapp && (
+              <ButtonAnchor
+                variant="secondary"
+                size="lg"
+                href={whatsappLink(content.contact.whatsapp, WHATSAPP_GREETING)}
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<MessageCircle />}
+              >
+                WhatsApp
+              </ButtonAnchor>
+            )}
           </div>
         </div>
       </div>

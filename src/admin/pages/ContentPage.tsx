@@ -18,6 +18,7 @@ const SECTIONS = [
   { id: 'contato', label: 'Contatos e redes' },
   { id: 'cuidados', label: 'Cuidados' },
   { id: 'faq', label: 'Perguntas frequentes' },
+  { id: 'depoimentos', label: 'Depoimentos' },
   { id: 'politicas', label: 'Políticas e regras' },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]['id'];
@@ -43,6 +44,8 @@ function firstDraft(): SiteContent {
   c.about.name = '';
   c.about.title = 'Muito prazer!';
   c.contact = { whatsapp: '', phone: '', email: '', instagram: '', address: '', city: '', mapsUrl: '' };
+  // Depoimentos precisam ser reais: começam vazios.
+  c.testimonials = [];
   return c;
 }
 
@@ -128,6 +131,8 @@ export default function ContentPage() {
     if (forPublish && c!.studioName.trim().length < 2) return 'Informe o nome do estúdio antes de publicar.';
     if (c!.contact.whatsapp && !isValidPhone(c!.contact.whatsapp)) return 'O WhatsApp informado não parece válido (use DDD + número).';
     if (c!.contact.email && !isValidEmail(c!.contact.email)) return 'O e-mail de contato não parece válido.';
+    const noName = c!.testimonials.findIndex((t) => t.text.trim() && !t.name.trim());
+    if (noName >= 0) return `Informe o nome da cliente no depoimento ${noName + 1}.`;
     return null;
   }
 
@@ -136,6 +141,9 @@ export default function ContentPage() {
       ...c!,
       care: { before: c!.care.before.filter((t) => t.trim()), after: c!.care.after.filter((t) => t.trim()) },
       faq: c!.faq.filter((f) => f.q.trim()),
+      testimonials: c!.testimonials
+        .map((t) => ({ name: t.name.trim(), service: t.service.trim(), text: t.text.trim() }))
+        .filter((t) => t.text && t.name),
       space: { ...c!.space, photos: c!.space.photos.filter(Boolean) },
     };
     unwrap(await db().from('site_content').update({ draft: clean }).eq('id', 1).select('id'));
@@ -338,6 +346,44 @@ export default function ContentPage() {
               <Button variant="soft" icon={<Plus />} style={{ alignSelf: 'flex-start' }} onClick={() => set('faq', [...c.faq, { q: '', a: '' }])}>
                 Adicionar pergunta
               </Button>
+            </div>
+          )}
+
+          {section === 'depoimentos' && (
+            <div className="stack">
+              <div>
+                <h3>Depoimentos</h3>
+                <p className="small muted" style={{ marginTop: 4 }}>
+                  Aparecem na página inicial. Use apenas relatos reais, com a autorização da cliente — se preferir, só o
+                  primeiro nome. Sem depoimentos, a seção fica escondida.
+                </p>
+              </div>
+              {c.testimonials.map((t, i) => {
+                const update = (patch: Partial<typeof t>) =>
+                  set('testimonials', c.testimonials.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+                return (
+                  <div key={i} className="faq-editor-row">
+                    <div className="row-between">
+                      <strong className="small">Depoimento {i + 1}</strong>
+                      <div className="row" style={{ gap: 2 }}>
+                        <IconButton label="Subir" size="sm" disabled={i === 0} onClick={() => { const x = [...c.testimonials]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; set('testimonials', x); }}><ArrowUp /></IconButton>
+                        <IconButton label="Descer" size="sm" disabled={i === c.testimonials.length - 1} onClick={() => { const x = [...c.testimonials]; [x[i + 1], x[i]] = [x[i], x[i + 1]]; set('testimonials', x); }}><ArrowDown /></IconButton>
+                        <IconButton label="Remover" size="sm" onClick={() => set('testimonials', c.testimonials.filter((_, j) => j !== i))}><Trash2 /></IconButton>
+                      </div>
+                    </div>
+                    <div className="form-grid">
+                      <input className="input" placeholder="Nome da cliente (ex.: Juliana R.)" value={t.name} maxLength={60} onChange={(e) => update({ name: e.target.value })} aria-label="Nome da cliente" />
+                      <input className="input" placeholder="Procedimento (opcional)" value={t.service} maxLength={60} onChange={(e) => update({ service: e.target.value })} aria-label="Procedimento" />
+                    </div>
+                    <textarea className="textarea" placeholder="O que ela disse sobre o atendimento" value={t.text} maxLength={400} onChange={(e) => update({ text: e.target.value })} aria-label="Depoimento" />
+                  </div>
+                );
+              })}
+              {c.testimonials.length < 9 && (
+                <Button variant="soft" icon={<Plus />} style={{ alignSelf: 'flex-start' }} onClick={() => set('testimonials', [...c.testimonials, { name: '', service: '', text: '' }])}>
+                  Adicionar depoimento
+                </Button>
+              )}
             </div>
           )}
 

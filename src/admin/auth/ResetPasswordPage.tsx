@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { KeyRound, Link2Off } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
-import { useSiteContent } from '@/hooks/useSiteContent';
+import { usePageTitle, useSiteContent } from '@/hooks/useSiteContent';
 import { friendlyError } from '@/lib/errors';
 import { Logo } from '@/components/ui/Brand';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast';
 export default function ResetPasswordPage() {
   const { session, loading } = useAuth();
   const { content } = useSiteContent();
+  usePageTitle('Nova senha');
   const toast = useToast();
   const [pwd, setPwd] = useState('');
   const [pwd2, setPwd2] = useState('');

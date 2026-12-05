@@ -92,10 +92,6 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     applyBrandColors(value.content.colors);
   }, [value.content.colors]);
 
-  useEffect(() => {
-    if (!value.loading) document.title = value.content.studioName;
-  }, [value.loading, value.content.studioName]);
-
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -103,4 +99,13 @@ export function useSiteContent(): SiteContentState {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('useSiteContent fora do provider');
   return ctx;
+}
+
+/** Título da aba: "Serviços e preços · Nome do estúdio". */
+export function usePageTitle(page?: string) {
+  const { content, loading } = useSiteContent();
+  useEffect(() => {
+    if (loading) return;
+    document.title = page ? `${page} · ${content.studioName}` : content.studioName;
+  }, [page, content.studioName, loading]);
 }

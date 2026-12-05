@@ -5,6 +5,14 @@ export interface FaqItem {
   a: string;
 }
 
+/** Depoimento de cliente exibido na página inicial. */
+export interface Testimonial {
+  name: string;
+  /** Procedimento feito (opcional): "Volume brasileiro". */
+  service: string;
+  text: string;
+}
+
 export interface SiteContent {
   studioName: string;
   tagline: string;
@@ -28,6 +36,7 @@ export interface SiteContent {
   maintenanceRules: string;
   care: { before: string[]; after: string[] };
   faq: FaqItem[];
+  testimonials: Testimonial[];
   policies: { late: string; cancellation: string; reschedule: string };
 }
 
@@ -96,6 +105,11 @@ export const DEMO_CONTENT: SiteContent = {
     { q: 'Estraga os meus cílios naturais?', a: 'Quando aplicada com técnica, peso adequado e cuidados em casa, a extensão não prejudica os fios naturais.' },
     { q: 'Posso fazer se tiver alergia?', a: 'Trabalho com materiais hipoalergênicos, mas é importante me avisar antes. Em alguns casos indico um teste prévio.' },
   ],
+  testimonials: [
+    { name: 'Cliente de exemplo', service: 'Volume brasileiro', text: 'Saí me sentindo outra pessoa! O resultado ficou leve, natural e durou bem mais do que eu esperava.' },
+    { name: 'Cliente de exemplo', service: 'Fio a fio clássico', text: 'Ambiente acolhedor e atendimento super cuidadoso. Cochilei durante a aplicação de tão confortável.' },
+    { name: 'Cliente de exemplo', service: 'Manutenção', text: 'Pontual, caprichosa e sempre explica tudo. Não troco por nada a praticidade de acordar pronta.' },
+  ],
   policies: {
     late: 'Tolerância de 15 minutos. Após esse tempo, o atendimento pode ser reduzido ou reagendado para não atrasar a próxima cliente.',
     cancellation: 'Cancelamentos devem ser avisados com pelo menos 24 horas de antecedência pelo WhatsApp.',
@@ -121,6 +135,9 @@ export function mergeContent(saved: unknown, base: SiteContent = DEMO_CONTENT): 
       out[k] = v;
     }
   }
+  // Depoimentos de exemplo nunca aparecem em conteúdo real: quem publicou antes
+  // desse campo existir (ou ainda não cadastrou nenhum) fica sem a seção.
+  if (!isDemoContent(saved) && !Array.isArray(saved.testimonials)) out.testimonials = [];
   return out as unknown as SiteContent;
 }
 

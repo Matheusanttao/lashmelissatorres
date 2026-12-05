@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CalendarHeart, ChevronRight, Eye, Info, Menu, MessageCircle, X } from 'lucide-react';
-import { useSiteContent, exitPreview } from '@/hooks/useSiteContent';
+import { useSiteContent, exitPreview, usePageTitle } from '@/hooks/useSiteContent';
 import { useAuth } from '@/hooks/useAuth';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { instagramHandle, instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
-import { formatPhone } from '@/lib/format';
+import { formatPhone, normalizePhone } from '@/lib/format';
 import { InstagramIcon as Instagram, Logo } from '@/components/ui/Brand';
 import { ButtonAnchor, ButtonLink, IconButton } from '@/components/ui/Button';
 
@@ -18,6 +18,68 @@ const NAV = [
 ];
 
 export const WHATSAPP_GREETING = 'Olá! Vim pelo site e gostaria de agendar um horário.';
+
+const PAGE_TITLES: Record<string, string> = {
+  '/servicos': 'Serviços e preços',
+  '/galeria': 'Galeria',
+  '/cuidados': 'Cuidados e dúvidas',
+  '/agendar': 'Agendar horário',
+};
+
+function pageTitle(pathname: string): string | undefined {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === '/') return undefined;
+  if (path.startsWith('/agendamento/')) return 'Seu agendamento';
+  return PAGE_TITLES[path] ?? 'Página não encontrada';
+}
+
+const SCHEMA_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * Dados estruturados (schema.org) para o Google mostrar nome, endereço,
+ * telefone e horários do estúdio. Só com conteúdo publicado de verdade.
+ */
+function StructuredData() {
+  const { content, isDemo, preview, workingHours, loading } = useSiteContent();
+  const enabled = isSupabaseConfigured && !isDemo && !preview && !loading;
+
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (enabled && meta && content.heroText) meta.content = content.heroText.slice(0, 300);
+    if (!enabled) return;
+    const c = content.contact;
+    const data: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'BeautySalon',
+      name: content.studioName,
+      description: content.heroText || content.tagline,
+      url: window.location.origin,
+    };
+    const image = content.heroImage || content.logo;
+    if (image) data.image = image;
+    if (c.whatsapp) data.telephone = `+55${normalizePhone(c.whatsapp)}`;
+    if (c.email) data.email = c.email;
+    if (c.address) data.address = { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: c.city || undefined, addressCountry: 'BR' };
+    if (c.mapsUrl) data.hasMap = c.mapsUrl;
+    if (c.instagram) data.sameAs = [instagramUrl(c.instagram)];
+    const open = workingHours.filter((h) => h.is_working);
+    if (open.length) {
+      data.openingHoursSpecification = open.map((h) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: `https://schema.org/${SCHEMA_DAYS[h.weekday]}`,
+        opens: h.start_time,
+        closes: h.end_time,
+      }));
+    }
+    const el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.text = JSON.stringify(data);
+    document.head.appendChild(el);
+    return () => el.remove();
+  }, [enabled, content, workingHours]);
+
+  return null;
+}
 
 function DemoBar() {
   const { isDemo } = useSiteContent();
@@ -252,9 +314,11 @@ export function PublicLayout() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
+  usePageTitle(pageTitle(pathname));
 
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <StructuredData />
       <PreviewBar />
       <DemoBar />
       <Header />

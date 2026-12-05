@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Lock, Mail, LogIn } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
-import { useSiteContent } from '@/hooks/useSiteContent';
+import { usePageTitle, useSiteContent } from '@/hooks/useSiteContent';
 import { friendlyError } from '@/lib/errors';
 import { Logo } from '@/components/ui/Brand';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { Callout } from '@/components/ui/Feedback';
 export default function LoginPage() {
   const { session, isAdmin, loading, signOut } = useAuth();
   const { content } = useSiteContent();
+  usePageTitle('Área da profissional');
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/admin';
 

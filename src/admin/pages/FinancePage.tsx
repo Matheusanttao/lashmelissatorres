@@ -6,11 +6,12 @@ import { db } from '@/lib/supabase';
 import {
   addMonths, capitalize, formatKeyDate, formatMoney, fmtKey, spToDate, startOfMonth, todayKey,
 } from '@/lib/format';
-import type { Appointment, FinanceCategory, FinanceEntry } from '@/lib/types';
+import type { FinanceCategory, FinanceEntry } from '@/lib/types';
 import {
   unwrap, useAppointments, useBookingSettings, useFinanceEntries, useFinanceSavingsBalance, useInvalidate,
 } from '../api';
 import { PageHeader } from '../AdminLayout';
+import { countsForRevenue, FinanceTrend } from '../FinanceTrend';
 import { Button, IconButton } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/ui/Feedback';
 import { MoneyInput, SelectInput, TextArea, TextInput } from '@/components/ui/Field';
@@ -32,11 +33,6 @@ const CATEGORY_HINT: Record<FinanceCategory, string> = {
   retirada: 'Tirou dinheiro da reserva.',
   extra: 'Ganho que não veio de atendimento.',
 };
-
-function countsForRevenue(a: Appointment): boolean {
-  if (a.paid_cents == null || a.paid_cents < 0) return false;
-  return a.status === 'concluido' || a.status === 'confirmado';
-}
 
 function monthLabel(fromKey: string) {
   return capitalize(fmtKey(fromKey, 'MMMM yyyy'));
@@ -217,33 +213,36 @@ export default function FinancePage() {
         }
       />
 
-      <div className="ata-toolbar card card-pad" style={{ marginBottom: 20 }}>
-        <div className="ata-day-nav">
-          <IconButton label="Mês anterior" onClick={() => setMonthStart((m) => addMonths(m, -1))}>
-            <ChevronLeft />
-          </IconButton>
-          <TextInput
-            label="Mês"
+      <div className="month-switch card">
+        <IconButton label="Mês anterior" bordered onClick={() => setMonthStart((m) => addMonths(m, -1))}>
+          <ChevronLeft />
+        </IconButton>
+        <div className="month-switch-label">
+          <strong>{monthLabel(monthStart)}</strong>
+          <span>
+            Resumo do mês{cutPct > 0 && <> · {cutPct}% da dona já descontado no “sobrou”</>}
+          </span>
+        </div>
+        <IconButton label="Próximo mês" bordered onClick={() => setMonthStart((m) => addMonths(m, 1))}>
+          <ChevronRight />
+        </IconButton>
+        <div className="month-switch-tools">
+          {monthStart !== startOfMonth(todayKey()) && (
+            <Button size="sm" variant="soft" onClick={() => setMonthStart(startOfMonth(todayKey()))}>
+              Este mês
+            </Button>
+          )}
+          <input
             type="month"
+            className="input month-switch-input"
+            aria-label="Escolher outro mês"
             value={monthStart.slice(0, 7)}
             onChange={(e) => {
               const v = e.target.value;
               if (v) setMonthStart(`${v}-01`);
             }}
           />
-          <IconButton label="Próximo mês" onClick={() => setMonthStart((m) => addMonths(m, 1))}>
-            <ChevronRight />
-          </IconButton>
-          {monthStart !== startOfMonth(todayKey()) && (
-            <Button size="sm" variant="ghost" onClick={() => setMonthStart(startOfMonth(todayKey()))}>
-              Este mês
-            </Button>
-          )}
         </div>
-        <p className="small muted" style={{ margin: 0 }}>
-          Resumo de <strong>{monthLabel(monthStart)}</strong>
-          {cutPct > 0 && <> · {cutPct}% da dona já descontado no “sobrou”</>}
-        </p>
       </div>
 
       {loading ? (
@@ -299,6 +298,8 @@ export default function FinancePage() {
               <span>{cutPct}% sobre {formatMoney(receivedCents)} recebidos</span>
             </div>
           </div>
+
+          <FinanceTrend lastMonth={monthStart} />
 
           <div className="finance-quick" style={{ marginBottom: 20 }}>
             <Button size="sm" variant="secondary" icon={<Receipt />} onClick={() => openNew('gasto')}>Gasto</Button>

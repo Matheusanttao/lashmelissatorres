@@ -1,7 +1,7 @@
 import { CalendarX2, Clock3, Plus, RefreshCcw, Sparkles, Sun } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { Ornament } from '@/components/ui/Brand';
-import { SectionHead } from '../parts';
+import { CtaBand, SectionHead } from '../parts';
 
 export default function CarePage() {
   const { content } = useSiteContent();
@@ -94,6 +94,11 @@ export default function CarePage() {
           </div>
         </div>
       </section>
+
+      <CtaBand
+        title={<>Ainda ficou alguma <em>dúvida</em>?</>}
+        text="Chame no WhatsApp que eu respondo com carinho — ou reserve o seu horário agora mesmo."
+      />
     </>
   );
 }

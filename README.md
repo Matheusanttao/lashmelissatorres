@@ -4,8 +4,8 @@ Sistema completo para um estúdio de extensão de cílios: site público com age
 administrativo privado. Feito com **React + TypeScript (Vite)**, **Supabase** (banco, login e imagens) e
 publicado na **Vercel**.
 
-- Site público: início, serviços e preços, galeria (com antes e depois), cuidados/FAQ/políticas e
-  agendamento online em 4 etapas com comprovante.
+- Site público: início (com "como funciona" e depoimentos), serviços e preços, galeria (com antes e
+  depois), cuidados/FAQ/políticas e agendamento online em 4 etapas com comprovante.
 - Painel: visão geral, agenda (dia/semana/mês), clientes (histórico, preferências, fotos privadas,
   autorização de imagem), lembretes e sugestões de manutenção, serviços, galeria, conteúdo do site
   (rascunho → pré-visualização → publicação) e horários.
@@ -116,8 +116,8 @@ No plano Hobby da Vercel o limite é 1 Cron por dia — exatamente o que este pr
    mínima, aprovação automática ou manual e mensagens prontas.
 2. **Serviços e preços:** cadastre os procedimentos (foto, duração, preço fixo ou "a partir de",
    intervalo de manutenção). Enquanto não houver serviço ativo, o agendamento online fica fechado.
-3. **Conteúdo do site:** nome, frase, banner, logo, cores, apresentação, contatos, cuidados, FAQ e
-   políticas. Salve o rascunho, clique em **Pré-visualizar** e depois em **Publicar no site**.
+3. **Conteúdo do site:** nome, frase, banner, logo, cores, apresentação, contatos, cuidados, FAQ,
+   depoimentos e políticas. Salve o rascunho, clique em **Pré-visualizar** e depois em **Publicar no site**.
 4. **Clientes → autorização de imagem:** registre antes de publicar qualquer foto na galeria.
 5. **Galeria:** envie as fotos, vincule a autorização, escolha a técnica e publique.
 

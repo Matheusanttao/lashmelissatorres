@@ -5,7 +5,7 @@ import { whatsappLink } from '@/lib/whatsapp';
 import { Photo } from '@/components/ui/Brand';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Feedback';
-import { ContactSection, SectionHead, ServiceCard } from '../parts';
+import { ContactSection, HowItWorks, Reveal, SectionHead, ServiceCard, Testimonials } from '../parts';
 import { DemoGallery, GalleryGrid } from '../GalleryView';
 import { WHATSAPP_GREETING } from '../PublicLayout';
 
@@ -122,12 +122,12 @@ function About() {
   return (
     <section className="section">
       <div className="container about-grid">
-        <div className="about-media">
+        <Reveal className="about-media">
           <div className="arch">
             <Photo src={a.photo} alt={a.name} seed={3} />
           </div>
-        </div>
-        <div className="about-copy">
+        </Reveal>
+        <Reveal className="about-copy" delay={120}>
           <span className="eyebrow">A profissional</span>
           <h2>{a.title}</h2>
           <p className="pre-line">{a.text}</p>
@@ -135,7 +135,7 @@ function About() {
             {a.name}
             <small>{a.role}</small>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -176,13 +176,13 @@ function Space() {
             </div>
           </div>
         </div>
-        <div className="space-photos">
+        <Reveal className="space-photos" delay={120}>
           {photos.map((p, i) => (
             <div key={i}>
               <Photo src={p} alt={`Espaço do ${content.studioName}`} seed={i + 5} />
             </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -228,8 +228,10 @@ export default function HomePage() {
     <>
       <Hero />
       <FeaturedServices />
+      <HowItWorks />
       <About />
       <GalleryPreview />
+      <Testimonials />
       <Space />
       <ContactSection />
     </>
