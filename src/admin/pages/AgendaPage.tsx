@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarPlus, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, Lock, MessageSquareText } from 'lucide-react';
 import {
   addDays, addMonths, capitalize, dateKey, fmtKey, formatTime, minutesOfDay, spToDate, startOfMonth, startOfWeek, STATUS_LABEL,
   timeToMinutes, todayKey, weekday, WEEKDAYS_SHORT,
@@ -348,6 +348,9 @@ export default function AgendaPage() {
         title="Agenda"
         actions={
           <>
+            <Button variant="secondary" icon={<MessageSquareText />} onClick={() => actions.shareSlots()}>
+              Divulgar horários
+            </Button>
             <Button variant="secondary" icon={<Lock />} onClick={() => actions.newBlock({ date })}>
               Bloquear
             </Button>

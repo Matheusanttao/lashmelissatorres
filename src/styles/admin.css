@@ -207,6 +207,7 @@
 .action-tile .icon-circle { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
 .action-tile .icon-circle svg { width: 19px; height: 19px; }
 .action-tile small { display: block; font-weight: 500; color: var(--ink-2); font-size: 0.8rem; }
+.action-grid .action-tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; }
 .more-list { display: grid; gap: 4px; }
 .more-list a,
 .more-list button {
@@ -250,7 +251,7 @@
   .stat-value { font-size: 1.8rem; }
 }
 
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
 @media (max-width: 999px) { .quick { display: none; } }
 
 .dash-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
@@ -1060,3 +1061,31 @@
 }
 
 
+
+/* ---------- Mensagem de horários livres ---------------------------- */
+.slots-msg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px; align-items: start; }
+.slots-msg-options { display: grid; gap: 16px; }
+.slots-msg-ranges { flex-wrap: wrap; overflow: visible; }
+.slots-msg-checks { display: grid; gap: 10px; }
+.slots-msg-texts { border: 1px solid var(--line); border-radius: var(--r); background: #fdfbfa; }
+.slots-msg-texts summary { padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--ink-2); }
+.slots-msg-texts[open] { padding-bottom: 14px; }
+.slots-msg-texts[open] summary { margin-bottom: 4px; }
+.slots-msg-texts > :not(summary) { margin: 0 14px 10px; }
+.slots-msg-preview { display: grid; gap: 10px; position: sticky; top: 0; }
+.slots-msg-text {
+  min-height: 320px;
+  resize: vertical;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  background: #f7f3ef;
+  white-space: pre-wrap;
+}
+.slots-msg-empty { display: grid; place-items: center; min-height: 240px; padding: 12px; border: 1px dashed var(--line-2); border-radius: var(--r); text-align: center; }
+.slots-msg-empty .empty { padding: 12px; }
+.btn.is-disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
+@media (max-width: 760px) {
+  .slots-msg { grid-template-columns: 1fr; }
+  .slots-msg-preview { position: static; }
+  .slots-msg-text { min-height: 240px; }
+}

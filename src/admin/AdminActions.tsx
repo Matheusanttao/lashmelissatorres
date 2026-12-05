@@ -8,6 +8,7 @@ import { AppointmentDetails } from './forms/AppointmentDetails';
 import { BlockForm, type BlockDefaults } from './forms/BlockForm';
 import { ClientForm } from './forms/ClientForm';
 import { ReminderForm, type ReminderDefaults } from './forms/ReminderForm';
+import { SlotsMessage } from './forms/SlotsMessage';
 
 interface Actions {
   newAppointment: (d?: AppointmentDefaults) => void;
@@ -19,6 +20,8 @@ interface Actions {
   editBlock: (b: TimeBlock) => void;
   newReminder: (d?: ReminderDefaults) => void;
   editReminder: (r: Reminder) => void;
+  /** Gera a mensagem com os horários livres para enviar às clientes. */
+  shareSlots: () => void;
 }
 
 const Ctx = createContext<Actions | null>(null);
@@ -34,6 +37,7 @@ type State =
 export function AdminActionsProvider({ children }: { children: ReactNode }) {
   const [form, setForm] = useState<State>(null);
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [slotsOpen, setSlotsOpen] = useState(false);
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -68,6 +72,7 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
     editBlock: (block) => setForm({ kind: 'block-form', block }),
     newReminder: (defaults) => setForm({ kind: 'reminder-form', defaults }),
     editReminder: (reminder) => setForm({ kind: 'reminder-form', reminder }),
+    shareSlots: () => setSlotsOpen(true),
   };
 
   const close = () => setForm(null);
@@ -101,6 +106,7 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
         reminder={form?.kind === 'reminder-form' ? form.reminder : undefined}
         defaults={form?.kind === 'reminder-form' ? form.defaults : undefined}
       />
+      <SlotsMessage open={slotsOpen} onClose={() => setSlotsOpen(false)} />
     </Ctx.Provider>
   );
 }

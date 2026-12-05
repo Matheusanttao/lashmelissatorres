@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bell, CalendarDays, CalendarPlus, ExternalLink, FileText, Home, Images, LayoutGrid, Lock, LogOut, Menu, Palette, Plus,
-  Settings, Sparkles, UserPlus, Users, BellPlus, Wallet,
+  Settings, Sparkles, UserPlus, Users, BellPlus, Wallet, MessageSquareText,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -146,6 +146,10 @@ export function AdminLayout() {
           <button type="button" className="action-tile" onClick={quick(() => actions.newReminder())}>
             <span className="icon-circle"><BellPlus aria-hidden /></span>
             <span>Lembrete<small>Tarefa do dia</small></span>
+          </button>
+          <button type="button" className="action-tile wide" onClick={quick(() => actions.shareSlots())}>
+            <span className="icon-circle"><MessageSquareText aria-hidden /></span>
+            <span>Divulgar horários livres<small>Gera a mensagem pronta para o WhatsApp</small></span>
           </button>
         </div>
       </Modal>

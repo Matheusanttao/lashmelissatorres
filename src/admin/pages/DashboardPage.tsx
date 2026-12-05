@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, BellRing, CalendarCheck2, CalendarPlus, CalendarRange, CircleCheck, Clock, Hourglass, Lock, Sparkles, UserPlus, Users,
-  Wallet, CalendarHeart,
+  Wallet, CalendarHeart, MessageSquareText,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -121,6 +121,10 @@ export default function DashboardPage() {
         <button type="button" className="action-tile" onClick={() => actions.newBlock()}>
           <span className="icon-circle"><Lock aria-hidden /></span>
           <span>Bloquear horário<small>Compromisso, folga ou férias</small></span>
+        </button>
+        <button type="button" className="action-tile" onClick={() => actions.shareSlots()}>
+          <span className="icon-circle"><MessageSquareText aria-hidden /></span>
+          <span>Divulgar horários<small>Mensagem com os horários livres</small></span>
         </button>
       </div>
 
