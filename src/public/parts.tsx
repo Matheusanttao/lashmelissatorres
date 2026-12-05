@@ -43,18 +43,48 @@ export function Reveal({ children, className, delay = 0, style }: { children: Re
   );
 }
 
+/** Estrela de quatro pontas, usada como separador delicado. */
+export function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg className={['sparkle', className].filter(Boolean).join(' ')} viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 1.5c.9 5.4 3.6 8.4 10.5 10.5-6.9 2.1-9.6 5.1-10.5 10.5-.9-5.4-3.6-8.4-10.5-10.5C8.4 9.9 11.1 6.9 12 1.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function SectionHead({
   eyebrow,
   title,
   text,
   center,
+  split,
+  action,
 }: {
   eyebrow?: string;
   title: ReactNode;
   text?: ReactNode;
   center?: boolean;
+  /** Título à esquerda e texto (com ação opcional) à direita, em estilo editorial. */
+  split?: boolean;
+  action?: ReactNode;
 }) {
   const r = useReveal<HTMLDivElement>();
+  if (split) {
+    return (
+      <div ref={r.ref} className={`section-head split ${r.className}`}>
+        <div className="section-head-main">
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+          <h2>{title}</h2>
+        </div>
+        {(text || action) && (
+          <div className="section-head-aside">
+            {text && <p>{text}</p>}
+            {action}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div ref={r.ref} className={`section-head ${center ? 'center' : ''} ${r.className}`}>
       {eyebrow && <span className="eyebrow">{eyebrow}</span>}
@@ -158,11 +188,16 @@ export function ContactSection() {
   const c = content.contact;
   const mapHref = c.mapsUrl || (c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.address} ${c.city}`)}` : '');
   return (
-    <section className="section section-nude" id="contato">
+    <section className="section home-contact" id="contato">
       <div className="container">
-        <SectionHead eyebrow="Contato" title={<>Vamos marcar o seu <em className="script">momento</em>?</>} center />
+        <SectionHead
+          split
+          eyebrow="Contato"
+          title={<>Vamos marcar o seu <em className="script">momento</em>?</>}
+          text="Atendimento com horário marcado. Reserve online ou chame no WhatsApp para tirar qualquer dúvida."
+        />
         <div className="contact-grid">
-          <div className="card contact-card">
+          <Reveal className="card contact-card">
             <h3>Onde me encontrar</h3>
             <div className="contact-list">
               {c.address && (

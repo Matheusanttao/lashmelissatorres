@@ -216,7 +216,7 @@
   --cover-ink: #fff8f5;
   --cover-ink-2: rgba(255, 243, 239, 0.88);
   --cover-pink: color-mix(in srgb, var(--blush) 78%, #fff);
-  --cover-deep: color-mix(in srgb, var(--accent) 38%, #1d0f11);
+  --cover-deep: color-mix(in srgb, var(--accent) 30%, #2a1411);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -252,13 +252,13 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--cover-deep) 50%, transparent) 0%, transparent 24%),
-    linear-gradient(0deg, color-mix(in srgb, var(--cover-deep) 58%, transparent) 0%, transparent 30%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cover-deep) 42%, transparent) 0%, transparent 20%),
+    linear-gradient(0deg, color-mix(in srgb, var(--cover-deep) 44%, transparent) 0%, transparent 22%),
     linear-gradient(98deg,
-      color-mix(in srgb, var(--cover-deep) 80%, transparent) 0%,
-      color-mix(in srgb, var(--cover-deep) 58%, transparent) 36%,
-      color-mix(in srgb, var(--cover-deep) 16%, transparent) 62%,
-      transparent 84%);
+      color-mix(in srgb, var(--cover-deep) 78%, transparent) 0%,
+      color-mix(in srgb, var(--cover-deep) 54%, transparent) 34%,
+      color-mix(in srgb, var(--cover-deep) 10%, transparent) 58%,
+      transparent 76%);
 }
 
 /* Texto */

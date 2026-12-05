@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { usePendingAppointments, useReminders } from './api';
 import { useAdminActions } from './AdminActions';
 import { todayKey } from '@/lib/format';
+import defaultCover from '@/assets/capa-padrao.webp';
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
@@ -61,28 +62,18 @@ function useBadges() {
 /** Lugar do banner onde cada página coloca o seu cabeçalho. */
 const HeroSlot = createContext<HTMLElement | null>(null);
 
-/** Ornamento do banner: leque de cílios, brilhos e luzes suaves. */
-function HeroArt({ image }: { image?: string | null }) {
+const SPARK = 'M12 0c.9 5.6 2.9 8.6 12 12-9.1 3.4-11.1 6.4-12 12-.9-5.6-2.9-8.6-12-12 9.1-3.4 11.1-6.4 12-12Z';
+
+/** Fundo do banner: foto do estúdio esmaecida, luzes suaves e brilhos. */
+function HeroArt({ image }: { image: string }) {
   return (
     <div className="admin-hero-art" aria-hidden>
-      {image && <img src={image} alt="" className="admin-hero-photo" />}
+      <img src={image} alt="" className="admin-hero-photo" />
       <span className="hero-glow hero-glow-a" />
       <span className="hero-glow hero-glow-b" />
-      <svg className="hero-lashes" viewBox="0 0 520 260" fill="none" stroke="currentColor" strokeLinecap="round">
-        <path d="M40 92c118 120 322 120 440 0" strokeWidth="2.4" />
-        {Array.from({ length: 19 }).map((_, i) => {
-          const t = i / 18;
-          const x = 52 + t * 416;
-          const y = 92 + Math.sin(t * Math.PI) * 88;
-          const dx = (t - 0.5) * 70;
-          const len = 34 + Math.sin(t * Math.PI) * 30;
-          return <path key={i} d={`M${x} ${y} q${dx * 0.35} ${len * 0.6} ${dx} ${len}`} strokeWidth="1.6" />;
-        })}
-        <path d="M90 60c96 70 244 70 340 0" strokeWidth="1" strokeDasharray="2 7" />
-      </svg>
-      <svg className="hero-spark hero-spark-1" viewBox="0 0 24 24"><path d="M12 0c.9 5.6 2.9 8.6 12 12-9.1 3.4-11.1 6.4-12 12-.9-5.6-2.9-8.6-12-12 9.1-3.4 11.1-6.4 12-12Z" fill="currentColor" /></svg>
-      <svg className="hero-spark hero-spark-2" viewBox="0 0 24 24"><path d="M12 0c.9 5.6 2.9 8.6 12 12-9.1 3.4-11.1 6.4-12 12-.9-5.6-2.9-8.6-12-12 9.1-3.4 11.1-6.4 12-12Z" fill="currentColor" /></svg>
-      <svg className="hero-spark hero-spark-3" viewBox="0 0 24 24"><path d="M12 0c.9 5.6 2.9 8.6 12 12-9.1 3.4-11.1 6.4-12 12-.9-5.6-2.9-8.6-12-12 9.1-3.4 11.1-6.4 12-12Z" fill="currentColor" /></svg>
+      {[1, 2, 3].map((i) => (
+        <svg key={i} className={`hero-spark hero-spark-${i}`} viewBox="0 0 24 24"><path d={SPARK} fill="currentColor" /></svg>
+      ))}
     </div>
   );
 }
@@ -194,7 +185,7 @@ export function AdminLayout() {
           </header>
 
           <section className="admin-hero">
-            <HeroArt image={content.heroImage} />
+            <HeroArt image={content.heroImage || defaultCover} />
             <div className="admin-hero-inner">
               <div className="hero-slot" ref={setHeroSlot} />
               {/* Aparece só quando a página não tem cabeçalho próprio */}
