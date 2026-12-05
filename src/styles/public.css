@@ -88,12 +88,23 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid transparent;
-  transition: background-color 0.35s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
+/* O vidro fica numa camada à parte: backdrop-filter no próprio cabeçalho
+   prenderia o menu do celular (position: fixed) dentro da barra. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  transition: opacity 0.35s var(--ease);
+}
+/* Menu do celular aberto: acima das barras de aviso */
+.site-header.menu-open { z-index: 80; }
 .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 8px 30px -24px rgba(92, 52, 60, 0.4); }
 .site-header .container {
   display: flex;
@@ -161,11 +172,7 @@
 }
 
 /* Transparente sobre a capa da página inicial (só a barra, não o menu do celular) */
-.site-header.on-cover {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+.site-header.on-cover::before { opacity: 0; }
 .site-header.on-cover > .container .logo-name { color: #fff8f5; }
 .site-header.on-cover .nav-links a { color: rgba(255, 246, 243, 0.8); }
 .site-header.on-cover .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
@@ -242,7 +249,7 @@
   min-height: 100vh;
   min-height: 100svh;
   margin-top: calc(-1 * var(--header-h));
-  padding: calc(var(--header-h) + clamp(28px, 6vh, 64px)) 0 clamp(96px, 14vh, 136px);
+  padding: calc(var(--header-h) + clamp(24px, 5vh, 64px)) 0 clamp(88px, 13vh, 136px);
   overflow: hidden;
   background: var(--cover-deep);
   color: var(--cover-ink);
@@ -359,7 +366,7 @@
 .cover h1 {
   color: var(--cover-ink);
   font-weight: 400;
-  font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+  font-size: clamp(2.8rem, min(6.4vw, 10vh), 5.4rem);
   line-height: 1.02;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -420,7 +427,7 @@
   .cover-actions,
   .cover-trust { justify-content: center; }
   .cover-visual { right: 50%; height: min(78%, 620px); transform: translateX(50%); }
-  .cover-art { opacity: 0.38; }
+  .cover-art { opacity: 0.26; }
   .cover-card { display: none; }
   .cover.has-photo .cover-bg::after {
     background: linear-gradient(180deg,

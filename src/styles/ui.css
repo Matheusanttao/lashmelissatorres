@@ -75,7 +75,7 @@
 /* Para usar sobre fotos e fundos escuros (capa do site) */
 .btn-light {
   background: #fff8f5;
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 82%, #2b1a1d);
   box-shadow: 0 16px 34px -16px rgba(20, 8, 12, 0.55);
 }
 .btn-light:hover:not(:disabled) { background: #fff; color: var(--accent-hover); }

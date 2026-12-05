@@ -149,7 +149,7 @@ function Header() {
   }, [open]);
 
   return (
-    <header className={['site-header', scrolled && 'scrolled', onCover && 'on-cover'].filter(Boolean).join(' ')}>
+    <header className={['site-header', scrolled && 'scrolled', onCover && 'on-cover', open && 'menu-open'].filter(Boolean).join(' ')}>
       <div className="container">
         <Link to="/" aria-label={`${content.studioName} — início`}>
           <Logo name={content.studioName} logoUrl={content.logo} />
