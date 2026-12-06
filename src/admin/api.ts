@@ -23,9 +23,10 @@ export function useServices() {
   });
 }
 
-export function useAppointments(fromIso: string, toIso: string) {
+export function useAppointments(fromIso: string, toIso: string, enabled = true) {
   return useQuery({
     queryKey: ['appointments', fromIso, toIso],
+    enabled,
     queryFn: async () =>
       unwrap(
         await db()
@@ -63,9 +64,10 @@ export function usePendingAppointments() {
   });
 }
 
-export function useBlocks(fromIso: string, toIso: string) {
+export function useBlocks(fromIso: string, toIso: string, enabled = true) {
   return useQuery({
     queryKey: ['blocks', fromIso, toIso],
+    enabled,
     queryFn: async () =>
       unwrap(
         await db().from('time_blocks').select('*').lt('starts_at', toIso).gt('ends_at', fromIso).order('starts_at'),

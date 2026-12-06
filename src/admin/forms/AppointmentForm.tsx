@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck2 } from 'lucide-react';
 import { db } from '@/lib/supabase';
-import { dateKey, formatDuration, formatMoney, formatTime, spToDate, STATUS_LABEL, todayKey, SERVICE_TYPE_LABEL, fmt } from '@/lib/format';
+import {
+  ACTIVE_STATUSES, addDays, dateKey, formatDuration, formatMoney, formatTime, spToDate, STATUS_LABEL, timeToMinutes,
+  todayKey, SERVICE_TYPE_LABEL, fmt, weekday,
+} from '@/lib/format';
 import type { Appointment, AppointmentStatus, Service } from '@/lib/types';
-import { unwrap, useInvalidate, useServices } from '../api';
+import { unwrap, useAppointments, useBlocks, useBookingSettings, useInvalidate, useServices, useWorkingHours } from '../api';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, MoneyInput, SelectInput, TextArea, TextInput } from '@/components/ui/Field';
+import { Checkbox, MoneyInput, SelectInput, Switch, TextArea, TextInput } from '@/components/ui/Field';
 import { Callout, Spinner } from '@/components/ui/Feedback';
 import { useToast } from '@/components/ui/Toast';
 import { ClientPicker } from './ClientPicker';
@@ -49,6 +52,29 @@ function servicesFromAppointment(a: Appointment, all: Service[]): string[] {
   return a.service_id ? [a.service_id] : [];
 }
 
+/** Faixa de horários sugeridos quando o atendimento é uma exceção. */
+const EXCEPTION_FROM = 6 * 60;
+const EXCEPTION_TO = 23 * 60;
+const EXCEPTION_STEP = 30;
+
+const isDateKey = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/**
+ * Atendimento ativo que ocupa parte do período [início, fim + intervalo).
+ * É a mesma regra do banco: nunca dá para marcar por cima de outra cliente.
+ */
+function findConflict(appts: Appointment[], startMs: number, occupiedMinutes: number, excludeId?: string) {
+  const end = startMs + occupiedMinutes * 60000;
+  return appts.find(
+    (a) =>
+      a.id !== excludeId &&
+      ACTIVE_STATUSES.includes(a.status) &&
+      new Date(a.starts_at).getTime() < end &&
+      new Date(a.occupied_until).getTime() > startMs,
+  );
+}
+
 export function AppointmentForm({ open, onClose, appointment, defaults, onSaved }: Props) {
   const services = useServices();
   const invalidate = useInvalidate();
@@ -63,6 +89,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
   const [price, setPrice] = useState<number | null>(0);
   const [status, setStatus] = useState<AppointmentStatus>('confirmado');
   const [notes, setNotes] = useState('');
+  const [exception, setException] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -105,6 +132,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       setPrice(appointment.price_cents);
       setStatus(appointment.status);
       setNotes(appointment.internal_notes ?? '');
+      setException(!!appointment.is_exception);
       pendingInit.current = 'edit';
     } else {
       setClientId(defaults?.clientId ?? null);
@@ -113,6 +141,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       setTime(defaults?.time ?? '');
       setStatus('confirmado');
       setNotes('');
+      setException(false);
       pendingInit.current = defaults?.serviceId ? 'new' : null;
     }
   }, [open, appointment, defaults]);
@@ -131,9 +160,73 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, appointment, defaults, services.data]);
 
+  // Agenda do dia escolhido: atendimentos, folgas/bloqueios, expediente e pausas.
+  const validDate = isDateKey(date);
+  const dayKey = validDate ? date : todayKey();
+  const dayFrom = spToDate(dayKey).toISOString();
+  const dayTo = spToDate(addDays(dayKey, 1)).toISOString();
+  const dayAppts = useAppointments(dayFrom, dayTo, open && validDate);
+  const dayBlocks = useBlocks(dayFrom, dayTo, open && validDate);
+  const workingHours = useWorkingHours();
+  const settings = useBookingSettings();
+  // Intervalo depois do atendimento: o já salvo, ou o padrão das configurações.
+  const buffer = editing ? appointment!.buffer_minutes : settings.data?.buffer_minutes ?? 0;
+
+  const active = ACTIVE_STATUSES.includes(status);
+  const startMs = validDate && /^\d{2}:\d{2}$/.test(time) ? spToDate(date, time).getTime() : null;
+
+  // Outra cliente já marcada nesse horário (contando o intervalo).
+  const conflict = useMemo(
+    () =>
+      startMs != null && duration > 0 && active && dayAppts.data
+        ? findConflict(dayAppts.data, startMs, duration + buffer, appointment?.id) ?? null
+        : null,
+    [startMs, duration, buffer, active, dayAppts.data, appointment?.id],
+  );
+
+  // Por que o horário está fora da agenda normal (null = dentro do expediente).
+  const outsideReason = useMemo(() => {
+    if (startMs == null || duration <= 0 || !workingHours.data) return null;
+    const endMs = startMs + duration * 60000;
+    const block = (dayBlocks.data ?? []).find(
+      (b) => new Date(b.starts_at).getTime() < endMs && new Date(b.ends_at).getTime() > startMs,
+    );
+    if (block) {
+      return block.kind === 'folga'
+        ? 'Esse dia está marcado como folga.'
+        : `Esse horário está bloqueado na agenda${block.reason ? ` (${block.reason})` : ''}.`;
+    }
+    const wd = weekday(date);
+    const hours = workingHours.data.hours.find((h) => h.weekday === wd);
+    if (!hours?.is_working) return 'Esse dia está sem expediente.';
+    const s = timeToMinutes(time);
+    const e = s + duration;
+    if (s < timeToMinutes(hours.start_time) || e > timeToMinutes(hours.end_time)) {
+      return `Esse horário fica fora do seu expediente (${hours.start_time.slice(0, 5)} às ${hours.end_time.slice(0, 5)}).`;
+    }
+    const pause = workingHours.data.breaks.find(
+      (b) => b.weekday === wd && timeToMinutes(b.start_time) < e && timeToMinutes(b.end_time) > s,
+    );
+    if (pause) {
+      return `Esse horário cai na pausa${pause.label ? ` (${pause.label})` : ''} das ${pause.start_time.slice(0, 5)} às ${pause.end_time.slice(0, 5)}.`;
+    }
+    return null;
+  }, [startMs, duration, date, time, workingHours.data, dayBlocks.data]);
+
+  // Na exceção: qualquer horário do dia que não bata com outra cliente.
+  const exceptionSlots = useMemo(() => {
+    if (!exception || !validDate || duration <= 0 || !dayAppts.data) return [];
+    const out: string[] = [];
+    for (let m = EXCEPTION_FROM; m + duration <= EXCEPTION_TO; m += EXCEPTION_STEP) {
+      const t = hhmm(m);
+      if (!findConflict(dayAppts.data, spToDate(date, t).getTime(), duration + buffer, appointment?.id)) out.push(t);
+    }
+    return out;
+  }, [exception, validDate, date, duration, buffer, dayAppts.data, appointment?.id]);
+
   const suggestions = useQuery({
     queryKey: ['admin-slots', primaryId, date, appointment?.id, duration],
-    enabled: open && !!primaryId && !!date && duration > 0,
+    enabled: open && !exception && !!primaryId && validDate && duration > 0,
     queryFn: async () =>
       (unwrap(
         await db().rpc('admin_available_slots', {
@@ -145,20 +238,34 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       ) as { starts_at: string }[]).map((s) => formatTime(s.starts_at)),
   });
 
-  const outside = useMemo(
-    () => !!time && !!suggestions.data && !suggestions.isFetching && !suggestions.data.includes(time),
-    [time, suggestions.data, suggestions.isFetching],
-  );
+  const conflictText = conflict
+    ? `Esse horário bate com o atendimento de ${conflict.client?.name ?? 'outra cliente'} (${formatTime(conflict.starts_at)} às ${formatTime(conflict.ends_at)}${conflict.buffer_minutes ? ` + ${conflict.buffer_minutes} min de intervalo` : ''}). Escolha outro horário.`
+    : null;
 
   async function save() {
     setTouched(true);
-    if (!clientId || !selected.length || !date || !time || !duration) {
+    if (!clientId || !selected.length || !validDate || startMs == null || !duration) {
       setError('Preencha cliente, serviço, data e horário.');
+      return;
+    }
+    const starts = new Date(startMs).toISOString();
+    // Só cobra a exceção quando o horário muda (editar só o valor ou a
+    // observação de um atendimento antigo continua livre).
+    const scheduleChanged =
+      !editing ||
+      new Date(appointment!.starts_at).getTime() !== startMs ||
+      appointment!.duration_minutes !== duration ||
+      (!ACTIVE_STATUSES.includes(appointment!.status) && active);
+    if (conflictText) {
+      setError(conflictText);
+      return;
+    }
+    if (active && outsideReason && !exception && scheduleChanged) {
+      setError(`${outsideReason} Para marcar mesmo assim, ative a opção “Exceção”.`);
       return;
     }
     setSaving(true);
     setError(null);
-    const starts = spToDate(date, time).toISOString();
     const payload = {
       client_id: clientId,
       service_id: selected[0].id,
@@ -170,6 +277,9 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       starts_at: starts,
       status,
       internal_notes: notes || null,
+      // Só envia o campo quando é usado: assim o painel continua salvando
+      // mesmo antes da atualização do banco que cria a coluna.
+      ...(exception || appointment?.is_exception ? { is_exception: exception } : {}),
     };
     try {
       const res = editing
@@ -181,13 +291,17 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       onSaved?.(saved);
       onClose();
     } catch (e) {
-      const err = e as { message?: string; code?: string };
+      const err = e as { message?: string; code?: string; hint?: string };
       setError(
-        err.code === 'P0001' || err.code === '23P01'
-          ? err.code === '23P01'
-            ? 'Esse horário se sobrepõe a outro atendimento. Escolha um dos horários livres sugeridos.'
-            : err.message!
-          : 'Não foi possível salvar. Tente novamente.',
+        err.code === '23P01'
+          ? 'Esse horário se sobrepõe a outro atendimento. Escolha um dos horários livres sugeridos.'
+          : err.code === 'P0001'
+            ? err.hint === 'agenda_bloqueada' && !exception
+              ? `${err.message} Para marcar mesmo assim, ative a opção “Exceção”.`
+              : err.message!
+            : err.code === 'PGRST204' || err.message?.includes('is_exception')
+              ? 'A opção “Exceção” ainda não está ativa no banco. Rode no Supabase a atualização “appointment_exception” do arquivo setup-completo.sql e tente de novo.'
+              : 'Não foi possível salvar. Tente novamente.',
       );
     } finally {
       setSaving(false);
@@ -263,10 +377,37 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
           <MoneyInput label="Valor (R$)" cents={price} onChange={setPrice} />
         </div>
 
-        {primaryId && date && (
+        <div className={`exception-toggle ${exception ? 'on' : ''}`}>
+          <Switch
+            checked={exception}
+            onChange={setException}
+            label="Exceção: atender fora do expediente"
+            description="Para um dia de folga ou um horário fora do normal. Só não deixa marcar por cima de outra cliente."
+          />
+        </div>
+
+        {validDate && (exception || primaryId) && (
           <div className="field">
-            <span className="field-label">Horários livres em {fmt(spToDate(date, '12:00'), "dd/MM")}</span>
-            {suggestions.isLoading ? (
+            <span className="field-label">
+              {exception
+                ? `Horários sem outra cliente em ${fmt(spToDate(date, '12:00'), 'dd/MM')} (${hhmm(EXCEPTION_FROM)} às ${hhmm(EXCEPTION_TO)})`
+                : `Horários livres em ${fmt(spToDate(date, '12:00'), 'dd/MM')}`}
+            </span>
+            {exception ? (
+              dayAppts.isLoading ? (
+                <Spinner />
+              ) : exceptionSlots.length ? (
+                <div className="slot-suggest">
+                  {exceptionSlots.map((t) => (
+                    <button key={t} type="button" aria-pressed={t === time} onClick={() => setTime(t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <span className="field-hint">O dia está todo ocupado por outros atendimentos.</span>
+              )
+            ) : suggestions.isLoading ? (
               <Spinner />
             ) : suggestions.data?.length ? (
               <div className="slot-suggest">
@@ -277,15 +418,31 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
                 ))}
               </div>
             ) : (
-              <span className="field-hint">Sem horários livres dentro do expediente neste dia.</span>
-            )}
-            {outside && (
-              <span className="field-hint" style={{ color: 'var(--warning)' }}>
-                Horário fora da grade livre (expediente, pausa ou intervalo). Você ainda pode salvar se não houver conflito.
+              <span className="field-hint">
+                Sem horários livres dentro do expediente neste dia. Vai atender mesmo assim?{' '}
+                <button type="button" className="link" onClick={() => setException(true)}>Ativar exceção</button>
               </span>
             )}
           </div>
         )}
+
+        {conflictText ? (
+          <Callout tone="danger">{conflictText}</Callout>
+        ) : active && outsideReason ? (
+          exception ? (
+            <Callout tone="accent">
+              {outsideReason} Como é uma <strong>exceção</strong>, o atendimento será marcado mesmo assim.
+            </Callout>
+          ) : (
+            <Callout tone="warning">
+              {outsideReason}{' '}
+              <button type="button" className="link" onClick={() => setException(true)}>
+                Marcar como exceção
+              </button>{' '}
+              para agendar mesmo assim.
+            </Callout>
+          )
+        ) : null}
 
         <SelectInput label="Status" value={status} onChange={(e) => setStatus(e.target.value as AppointmentStatus)}>
           {STATUSES.map((s) => (

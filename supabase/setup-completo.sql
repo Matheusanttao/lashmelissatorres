@@ -1154,6 +1154,98 @@ create policy "admin: acesso total" on public.finance_entries
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 
+-- >>>>> 20261206000100_appointment_exception.sql <<<<<
+-- Exceção: a profissional pode marcar, pelo painel, um atendimento fora do
+-- expediente, numa folga ou num horário bloqueado. Continua PROIBIDO marcar
+-- por cima de outro atendimento (o gatilho e a constraint seguem valendo).
+-- Idempotente (pode rodar sozinho em bases já criadas).
+alter table public.appointments
+  add column if not exists is_exception boolean not null default false;
+
+create or replace function public.appointments_before_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_service public.services;
+begin
+  if new.code is null or new.code = '' then
+    new.code := public.new_booking_code();
+  end if;
+
+  -- Copia os dados do serviço quando não informados (histórico preservado
+  -- mesmo que o serviço mude de preço depois).
+  if new.service_id is not null and (tg_op = 'INSERT' or new.service_id is distinct from old.service_id) then
+    select * into v_service from public.services where id = new.service_id;
+    if found then
+      new.service_name := coalesce(nullif(new.service_name, ''), v_service.name);
+      new.service_type := coalesce(new.service_type, v_service.type);
+      if new.duration_minutes is null then new.duration_minutes := v_service.duration_minutes; end if;
+      if new.price_cents is null then new.price_cents := v_service.price_cents; end if;
+    end if;
+  end if;
+
+  if new.buffer_minutes is null then
+    select buffer_minutes into new.buffer_minutes from public.booking_settings where id = 1;
+  end if;
+  new.buffer_minutes := coalesce(new.buffer_minutes, 0);
+  new.price_cents := coalesce(new.price_cents, 0);
+  new.service_type := coalesce(new.service_type, 'aplicacao');
+  new.is_exception := coalesce(new.is_exception, false);
+
+  new.ends_at := new.starts_at + make_interval(mins => new.duration_minutes);
+  new.occupied_until := new.ends_at + make_interval(mins => new.buffer_minutes);
+  new.updated_at := now();
+
+  if new.status = 'confirmado' and new.confirmed_at is null then
+    new.confirmed_at := now();
+  end if;
+  if new.status = 'cancelado' and new.cancelled_at is null then
+    new.cancelled_at := now();
+  end if;
+  if new.status <> 'cancelado' then
+    new.cancelled_at := null;
+  end if;
+  if new.paid_cents is not null and new.paid_at is null then
+    new.paid_at := now();
+  end if;
+  if new.paid_cents is null then
+    new.paid_at := null;
+  end if;
+
+  if new.status in ('pendente', 'confirmado', 'concluido') and (
+       tg_op = 'INSERT'
+       or new.starts_at is distinct from old.starts_at
+       or new.occupied_until is distinct from old.occupied_until
+       or old.status not in ('pendente', 'confirmado', 'concluido')
+       or (old.is_exception and not new.is_exception)
+     ) then
+    perform public.lock_agenda();
+    -- Folga/bloqueio só impede quando NÃO é exceção.
+    if not new.is_exception and exists (
+      select 1 from public.time_blocks t
+      where tstzrange(t.starts_at, t.ends_at) && tstzrange(new.starts_at, new.ends_at)
+    ) then
+      raise exception 'Este horário está bloqueado na agenda.' using errcode = 'P0001', hint = 'agenda_bloqueada';
+    end if;
+    -- Sobrepor outra cliente nunca é permitido, nem como exceção.
+    if exists (
+      select 1 from public.appointments a
+      where a.id <> new.id
+        and a.status in ('pendente', 'confirmado', 'concluido')
+        and tstzrange(a.starts_at, a.occupied_until) && tstzrange(new.starts_at, new.occupied_until)
+    ) then
+      raise exception 'Já existe um atendimento neste horário (considerando o intervalo entre atendimentos).'
+        using errcode = 'P0001', hint = 'agenda_conflito';
+    end if;
+  end if;
+
+  return new;
+end $$;
+
+
 -- =====================================================================
 -- SERVIÇOS DE EXEMPLO (pode apagar esta seção se preferir cadastrar pelo painel)
 -- =====================================================================

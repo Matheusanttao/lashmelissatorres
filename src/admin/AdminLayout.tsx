@@ -132,13 +132,10 @@ export function AdminLayout() {
             <span className="side-avatar">
               {content.about.photo ? <img src={content.about.photo} alt="" /> : initials(ownerName)}
             </span>
-            <span className="side-user-text">
+            <span className="side-user-text" title={session?.user.email}>
               <strong>{ownerName}</strong>
               <span>{ownerRole}</span>
             </span>
-          </div>
-          <div className="side-role" title={session?.user.email}>
-            Acesso: <b>Administradora</b>
           </div>
 
           <div className="side-tools" role="toolbar" aria-label="Atalhos">

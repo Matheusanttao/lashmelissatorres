@@ -170,7 +170,7 @@ function Timeline({
                         width: `calc(${100 / total}% - 6px)`,
                       }}
                       onClick={() => onOpen(a.id)}
-                      title={`${formatTime(a.starts_at)} ${a.client?.name ?? ''} — ${a.service_name} (${STATUS_LABEL[a.status]})`}
+                      title={`${formatTime(a.starts_at)} ${a.client?.name ?? ''} — ${a.service_name} (${STATUS_LABEL[a.status]}${a.is_exception ? ' · exceção' : ''})`}
                     >
                       <strong>{a.client?.name ?? 'Cliente'}</strong>
                       {height > 34 && <span>{formatTime(a.starts_at)} · {a.service_name}</span>}

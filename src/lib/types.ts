@@ -56,6 +56,8 @@ export interface Appointment {
   buffer_minutes: number;
   occupied_until: string;
   status: AppointmentStatus;
+  /** Marcado pelo painel fora do expediente, em folga ou em horário bloqueado. */
+  is_exception?: boolean;
   source: 'site' | 'painel';
   client_message: string | null;
   internal_notes: string | null;

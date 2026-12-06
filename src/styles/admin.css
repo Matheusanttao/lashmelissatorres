@@ -123,9 +123,6 @@
 .side-user-text { display: grid; min-width: 0; line-height: 1.3; }
 .side-user-text strong { font-size: 1rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-user-text span { font-size: 0.86rem; color: var(--side-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.side-role { padding: 6px 8px 12px; font-size: 0.84rem; color: var(--side-dim); }
-.side-role b { color: var(--side-text); font-weight: 700; }
-
 .side-tools {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1017,6 +1014,15 @@
 .service-checks .check { display: flex; padding: 8px 10px; border-radius: var(--r-sm); }
 .service-checks .check:hover { background: var(--nude-soft); }
 .service-check-meta { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--ink-3); }
+
+/* Exceção: atendimento fora do expediente */
+.exception-toggle {
+  padding: 12px 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.exception-toggle.on { background: var(--nude-soft); border-color: var(--accent); }
 
 /* ---------- Clientes ---------------------------------------------- */
 .search-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }

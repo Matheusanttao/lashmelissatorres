@@ -93,6 +93,12 @@ await as('authenticated', ADMIN, () => db.query(`insert into time_blocks(starts_
 const s3 = await as('anon', null, () => db.query(`select * from get_available_slots('${svc}', ('${day}'::date + 1))`));
 ok(s3.rows.length === 0, 'folga sem horários');
 ok(await err(as('authenticated', ADMIN, () => db.query(`insert into appointments(client_id, service_id, starts_at) values ('${cl.id}','${svc}', (('${day}'::date + 1 + time '10:00') at time zone 'America/Sao_Paulo'))`))), 'atendimento em folga recusado');
+const exc = (await as('authenticated', ADMIN, () => db.query(`insert into appointments(client_id, service_id, starts_at, status, is_exception) values ('${cl.id}','${svc}', (('${day}'::date + 1 + time '10:00') at time zone 'America/Sao_Paulo'), 'confirmado', true) returning id, is_exception`))).rows[0];
+ok(exc?.is_exception === true, 'exceção marca atendimento na folga');
+const e6 = await err(as('authenticated', ADMIN, () => db.query(`insert into appointments(client_id, service_id, starts_at, is_exception) values ('${cl.id}','${svc}', (('${day}'::date + 1 + time '11:00') at time zone 'America/Sao_Paulo'), true)`)));
+ok(e6 && e6.includes('Já existe'), 'exceção não marca por cima de outra cliente: ' + e6);
+ok(await err(as('authenticated', ADMIN, () => db.query(`update appointments set is_exception=false where id='${exc.id}'`))), 'tirar a exceção volta a respeitar a folga');
+ok((await as('authenticated', ADMIN, () => db.query(`insert into appointments(client_id, service_id, starts_at, is_exception) values ('${cl.id}','${svc}', (('${day}'::date + time '21:00') at time zone 'America/Sao_Paulo'), true) returning id`))).rows.length === 1, 'exceção fora do expediente (21h)');
 await as('authenticated', ADMIN, () => db.query(`update appointments set status='cancelado' where id='${ap.id}'`));
 ok((await as('authenticated', ADMIN, () => db.query(`insert into appointments(client_id, service_id, starts_at) values ('${cl.id}','${svc}','${day}T19:30:00Z') returning id`))).rows.length === 1, 'cancelado libera horário');
 const ex = (await db.query(`select id from appointments where starts_at='${first}'`)).rows[0].id;

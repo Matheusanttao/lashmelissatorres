@@ -212,6 +212,12 @@ export function AppointmentDetails({
               <small>Serviço</small>
               <span>{a.service_name} · {SERVICE_TYPE_LABEL[a.service_type]}</span>
             </div>
+            {a.is_exception && (
+              <div className="detail">
+                <small>Agenda</small>
+                <span>Exceção (fora do expediente)</span>
+              </div>
+            )}
             <div className="detail">
               <small>Duração</small>
               <span>{formatDuration(a.duration_minutes)}{a.buffer_minutes ? ` + ${a.buffer_minutes} min de intervalo` : ''}</span>
