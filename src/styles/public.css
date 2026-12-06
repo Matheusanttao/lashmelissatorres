@@ -76,6 +76,51 @@
 .photo { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s var(--ease); background: var(--nude-soft); }
 .photo.is-loaded { opacity: 1; }
 
+/* ---------- Abertura (enquanto o conteúdo chega) ------------------ */
+.site-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px var(--gutter);
+  text-align: center;
+  background: var(--bg);
+  /* atraso: se o conteúdo chegar rápido, a abertura nem chega a aparecer */
+  animation: fade-in 0.5s 0.15s var(--ease) both;
+}
+.site-splash-mark {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  color: var(--accent);
+  animation: splash-breathe 2s var(--ease) infinite;
+}
+.site-splash-line { position: relative; width: 120px; height: 1px; overflow: hidden; background: var(--line-2); }
+.site-splash-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: splash-line 1.4s var(--ease) infinite;
+}
+.site-splash-title { max-width: 460px; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 400; }
+.site-splash-text { max-width: 380px; color: var(--ink-2); }
+@keyframes splash-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.95); opacity: 0.65; }
+}
+@keyframes splash-line {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
 /* ---------- Barras de aviso ---------------------------------------- */
 .demo-bar,
 .preview-bar {
@@ -369,8 +414,6 @@
   transform: scale(1.05);
   transition: opacity 1.2s var(--ease), transform 9s var(--ease);
 }
-/* Foto padrão: em telas estreitas, mantém a caneca e o notebook à vista */
-.cover-photo.is-default { object-position: 66% 50%; }
 .cover-photo.is-loaded { opacity: 1; transform: none; }
 
 /* Véu quente: mais denso à esquerda (onde fica o texto), quase limpo à direita */
@@ -518,6 +561,153 @@
   .cover-actions { width: 100%; }
   .cover-actions .btn { width: 100%; --btn-h: 58px; }
   .cover-actions .cover-secondary { --btn-h: 50px; }
+}
+
+/* ---------- Capa com retrato (sem foto de capa cadastrada) -------- */
+.cover.has-portrait {
+  padding-bottom: 0;
+  background:
+    radial-gradient(40% 62% at 76% 62%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 72%),
+    radial-gradient(48% 52% at 2% 4%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    var(--cover-deep);
+}
+/* Sem foto atrás, o véu vira só a textura de papel */
+.cover.has-portrait .cover-bg::after {
+  background: var(--grain);
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+}
+.cover.has-portrait .cover-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: end;
+  gap: clamp(28px, 5vw, 72px);
+}
+/* O retrato desce até a borda de baixo; o texto fica centrado acima do convite para rolar */
+.cover.has-portrait .cover-copy {
+  align-self: center;
+  max-width: 640px;
+  padding-bottom: clamp(104px, 15vh, 156px);
+}
+.cover.has-portrait h1 { font-size: clamp(2.8rem, min(5.5vw, 9.6vh), 5.6rem); }
+/* Coluna mais estreita: selos menores, e cada linha começa sem o fio separador
+   (todo item tem o fio antes dele; o recorte esconde o do começo de cada linha) */
+.cover.has-portrait .cover-trust { margin-left: -29px; font-size: 0.88rem; clip-path: inset(-12px -12px -12px 29px); }
+.cover.has-portrait .cover-trust li::before {
+  content: '';
+  align-self: center;
+  width: 1px;
+  height: 30px;
+  margin: 0 2px 0 16px; /* + 10px de espaço do item = 29px escondidos */
+  background: rgba(255, 255, 255, 0.26);
+}
+.cover.has-portrait .cover-trust svg { width: 19px; height: 19px; }
+
+.cover-portrait {
+  --arch-ratio: 0.84;
+  position: relative;
+  justify-self: end;
+  /* Cabe na altura da tela, abaixo do cabeçalho */
+  width: min(100%, 520px, (100svh - var(--header-h) - clamp(28px, 6vh, 72px) - 28px) * var(--arch-ratio));
+  margin: 0;
+  animation: fade-up 1s 0.15s var(--ease) both;
+}
+.cover-arch {
+  position: relative;
+  aspect-ratio: var(--arch-ratio);
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  /* Luz clara atrás do rosto, rosado mais fundo embaixo: o cabelo escuro e a blusa clara se destacam */
+  background:
+    radial-gradient(88% 64% at 50% 30%, #fdf5f2 0%, color-mix(in srgb, var(--blush) 70%, #fff) 42%, transparent 78%),
+    linear-gradient(180deg, var(--blush) 0%, color-mix(in srgb, var(--blush-deep) 72%, var(--accent)) 100%);
+  box-shadow: 0 50px 100px -50px rgba(14, 4, 6, 0.7);
+}
+/* A foto é cortada no peito e no ombro direito: essas bordas ficam escondidas fora do arco */
+.cover-arch img {
+  position: absolute;
+  left: -4%;
+  bottom: -12%;
+  width: 108%;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  transform: translateY(18px) scale(1.02);
+  transform-origin: 50% 100%;
+  transition: opacity 0.9s var(--ease), transform 1.4s var(--ease);
+}
+.cover-portrait.is-loaded .cover-arch img { opacity: 1; transform: none; }
+/* Contorno fino deslocado, como um eco do arco */
+.cover-arch-line {
+  position: absolute;
+  inset: -18px -18px 0 18px;
+  border: 1px solid rgba(255, 236, 231, 0.3);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  pointer-events: none;
+}
+.cover-spark { position: absolute; color: var(--cover-pink); pointer-events: none; animation: cover-twinkle 3.6s ease-in-out infinite; }
+.cover-spark-1 { top: 16%; left: -42px; width: 26px; height: 26px; }
+.cover-spark-2 { top: 3%; right: 8%; width: 14px; height: 14px; animation-delay: 1.4s; }
+@keyframes cover-twinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.45; transform: scale(0.72) rotate(18deg); }
+}
+/* Cartão com o nome, sobre a borda esquerda do arco */
+.cover-tag {
+  position: absolute;
+  left: -40px;
+  bottom: clamp(40px, 9vh, 88px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 24px 10px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 251, 249, 0.95);
+  box-shadow: 0 22px 44px -20px rgba(14, 4, 6, 0.65);
+  animation: fade-up 0.9s 0.7s var(--ease) both;
+}
+.cover-tag-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff 0, var(--blush) 82%);
+  color: var(--accent);
+}
+.cover-tag-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
+.cover-tag strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.cover-tag small { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+
+/* Telas estreitas: retrato em cima, texto embaixo */
+@media (max-width: 900px) {
+  .cover.has-portrait { padding-bottom: clamp(48px, 8vh, 72px); }
+  .cover.has-portrait .cover-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; align-items: center; gap: clamp(30px, 5vh, 44px); }
+  .cover.has-portrait .cover-copy { padding-bottom: 0; }
+  .cover.has-portrait .cover-scroll { display: none; }
+  .cover.has-portrait .cover-trust { margin-left: 0; gap: 10px 22px; clip-path: none; }
+  .cover.has-portrait .cover-trust li::before { display: none; }
+  .cover-portrait {
+    order: -1;
+    justify-self: center;
+    width: min(64vw, 330px, (62svh - var(--header-h)) * var(--arch-ratio));
+  }
+  .cover-arch { border-radius: 999px 999px var(--r-xl) var(--r-xl); }
+  .cover-arch-line { border-bottom: 1px solid rgba(255, 236, 231, 0.3); border-radius: 999px 999px var(--r-xl) var(--r-xl); inset: -14px -14px 14px 14px; }
+  .cover-spark-1 { left: -30px; width: 20px; height: 20px; }
+  /* O cartão com o nome fica logo acima do texto: o nome no topo do texto seria repetido */
+  .cover.has-portrait .cover-eyebrow { display: none; }
+  .cover-tag { left: 50%; bottom: -22px; width: max-content; transform: translateX(-50%); padding: 7px 20px 7px 7px; gap: 10px; animation-name: fade-in; }
+  .cover-tag-mark { width: 38px; height: 38px; }
+  .cover-tag-mark svg { width: 22px; height: 22px; }
+  .cover-tag strong { font-size: 1.12rem; }
+  .cover-tag small { font-size: 0.58rem; letter-spacing: 0.22em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-spark { animation: none; }
+  .cover-arch img { transition: opacity 0.4s; transform: none; }
 }
 
 /* ---------- Faixa deslizante -------------------------------------- */

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { CalendarHeart, ChevronRight, Eye, Info, Menu, MessageCircle, X } from 'lucide-react';
+import { CalendarHeart, ChevronRight, Eye, Info, Menu, MessageCircle, RotateCw, X } from 'lucide-react';
 import { useSiteContent, exitPreview, usePageTitle } from '@/hooks/useSiteContent';
 import { useAuth } from '@/hooks/useAuth';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { instagramHandle, instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
 import { formatPhone, normalizePhone } from '@/lib/format';
-import { InstagramIcon as Instagram, Logo } from '@/components/ui/Brand';
-import { ButtonAnchor, ButtonLink, IconButton } from '@/components/ui/Button';
+import { InstagramIcon as Instagram, LashMark, Logo } from '@/components/ui/Brand';
+import { Button, ButtonAnchor, ButtonLink, IconButton } from '@/components/ui/Button';
 
 const NAV = [
   { to: '/', label: 'Início', end: true },
@@ -314,12 +314,48 @@ function MobileCta() {
   );
 }
 
+/**
+ * Abertura enquanto o conteúdo publicado chega (só na primeira visita:
+ * depois o site abre com o conteúdo guardado). Nunca mostra textos de exemplo.
+ */
+function SiteSplash() {
+  return (
+    <div className="site-splash" role="status" aria-label="Carregando o site">
+      <span className="site-splash-mark">
+        <LashMark size={46} />
+      </span>
+      <span className="site-splash-line" aria-hidden />
+    </div>
+  );
+}
+
+/** O banco não respondeu e não há conteúdo guardado: melhor avisar do que mostrar dados falsos. */
+function SiteUnavailable() {
+  const { retry, retrying } = useSiteContent();
+  return (
+    <div className="site-splash" role="alert">
+      <span className="site-splash-mark">
+        <LashMark size={46} />
+      </span>
+      <h1 className="site-splash-title">Não conseguimos carregar o site agora</h1>
+      <p className="site-splash-text">Verifique sua conexão e tente de novo em instantes.</p>
+      <Button variant="secondary" icon={<RotateCw />} loading={retrying} onClick={retry}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+}
+
 export function PublicLayout() {
   const { pathname } = useLocation();
+  const { loading, failed } = useSiteContent();
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
   usePageTitle(pageTitle(pathname));
+
+  if (loading) return <SiteSplash />;
+  if (failed) return <SiteUnavailable />;
 
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>

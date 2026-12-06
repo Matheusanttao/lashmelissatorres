@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck2 } from 'lucide-react';
 import { db } from '@/lib/supabase';
-import { dateKey, formatDuration, formatTime, spToDate, STATUS_LABEL, todayKey, SERVICE_TYPE_LABEL, fmt } from '@/lib/format';
-import type { Appointment, AppointmentStatus } from '@/lib/types';
+import { dateKey, formatDuration, formatMoney, formatTime, spToDate, STATUS_LABEL, todayKey, SERVICE_TYPE_LABEL, fmt } from '@/lib/format';
+import type { Appointment, AppointmentStatus, Service } from '@/lib/types';
 import { unwrap, useInvalidate, useServices } from '../api';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { MoneyInput, SelectInput, TextArea, TextInput } from '@/components/ui/Field';
+import { Checkbox, MoneyInput, SelectInput, TextArea, TextInput } from '@/components/ui/Field';
 import { Callout, Spinner } from '@/components/ui/Feedback';
 import { useToast } from '@/components/ui/Toast';
 import { ClientPicker } from './ClientPicker';
@@ -30,6 +30,25 @@ interface Props {
 
 const STATUSES: AppointmentStatus[] = ['confirmado', 'pendente', 'concluido', 'cancelado', 'nao_compareceu'];
 
+/** Separador usado no nome quando o atendimento tem mais de um serviço. */
+const SERVICE_SEPARATOR = ' + ';
+const MAX_DURATION = 600;
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Descobre quais serviços um atendimento já salvo contém. O atendimento guarda
+ * só o serviço principal (service_id); os demais são reconhecidos pelo nome
+ * combinado ("Volume Russo + Remoção").
+ */
+function servicesFromAppointment(a: Appointment, all: Service[]): string[] {
+  const main = all.find((s) => s.id === a.service_id);
+  if (main && sameName(main.name, a.service_name)) return [main.id];
+  const parts = a.service_name.split(SERVICE_SEPARATOR).map((n) => all.find((s) => sameName(s.name, n)));
+  if (parts.length > 1 && parts.every(Boolean)) return [...new Set(parts.map((s) => s!.id))];
+  return a.service_id ? [a.service_id] : [];
+}
+
 export function AppointmentForm({ open, onClose, appointment, defaults, onSaved }: Props) {
   const services = useServices();
   const invalidate = useInvalidate();
@@ -37,7 +56,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
   const editing = !!appointment;
 
   const [clientId, setClientId] = useState<string | null>(null);
-  const [serviceId, setServiceId] = useState('');
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [date, setDate] = useState(todayKey());
   const [time, setTime] = useState('');
   const [duration, setDuration] = useState(60);
@@ -47,6 +66,30 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  // Ajustes que dependem da lista de serviços já carregada, feitos uma vez por abertura.
+  const pendingInit = useRef<'edit' | 'new' | null>(null);
+
+  // Serviços marcados, na ordem do catálogo (aplicação → manutenção → remoção).
+  const selected = useMemo(
+    () => (services.data ?? []).filter((s) => serviceIds.includes(s.id)),
+    [services.data, serviceIds],
+  );
+  // O primeiro serviço é o principal: define o tipo e o lembrete de manutenção.
+  const primaryId = selected[0]?.id ?? '';
+
+  /** Soma duração e valor dos serviços marcados. */
+  function applyTotals(ids: string[]) {
+    const list = (services.data ?? []).filter((s) => ids.includes(s.id));
+    if (!list.length) return;
+    setDuration(Math.min(MAX_DURATION, list.reduce((t, s) => t + s.duration_minutes, 0)));
+    setPrice(list.reduce((t, s) => t + s.price_cents, 0));
+  }
+
+  function toggleService(id: string, on: boolean) {
+    const next = on ? [...serviceIds, id] : serviceIds.filter((x) => x !== id);
+    setServiceIds(next);
+    applyTotals(next);
+  }
 
   // Preenche o formulário a cada abertura.
   useEffect(() => {
@@ -55,39 +98,46 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
     setTouched(false);
     if (appointment) {
       setClientId(appointment.client_id);
-      setServiceId(appointment.service_id ?? '');
+      setServiceIds(appointment.service_id ? [appointment.service_id] : []);
       setDate(dateKey(appointment.starts_at));
       setTime(formatTime(appointment.starts_at));
       setDuration(appointment.duration_minutes);
       setPrice(appointment.price_cents);
       setStatus(appointment.status);
       setNotes(appointment.internal_notes ?? '');
+      pendingInit.current = 'edit';
     } else {
       setClientId(defaults?.clientId ?? null);
-      setServiceId(defaults?.serviceId ?? '');
+      setServiceIds(defaults?.serviceId ? [defaults.serviceId] : []);
       setDate(defaults?.date ?? todayKey());
       setTime(defaults?.time ?? '');
       setStatus('confirmado');
       setNotes('');
+      pendingInit.current = defaults?.serviceId ? 'new' : null;
     }
   }, [open, appointment, defaults]);
 
-  const service = services.data?.find((s) => s.id === serviceId);
-
-  // Ao trocar o serviço num novo atendimento, usa duração e preço dele.
+  // Assim que os serviços estiverem carregados: na edição, reconhece todos os
+  // serviços do atendimento (sem mexer em duração e valor salvos); num novo
+  // atendimento com serviço sugerido, usa a duração e o valor dele.
   useEffect(() => {
-    if (!service || (editing && service.id === appointment?.service_id)) return;
-    setDuration(service.duration_minutes);
-    setPrice(service.price_cents);
-  }, [service, editing, appointment?.service_id]);
+    if (!open || !pendingInit.current || !services.data) return;
+    if (pendingInit.current === 'edit' && appointment) {
+      setServiceIds(servicesFromAppointment(appointment, services.data));
+    } else if (pendingInit.current === 'new' && defaults?.serviceId) {
+      applyTotals([defaults.serviceId]);
+    }
+    pendingInit.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, appointment, defaults, services.data]);
 
   const suggestions = useQuery({
-    queryKey: ['admin-slots', serviceId, date, appointment?.id, duration],
-    enabled: open && !!serviceId && !!date && duration > 0,
+    queryKey: ['admin-slots', primaryId, date, appointment?.id, duration],
+    enabled: open && !!primaryId && !!date && duration > 0,
     queryFn: async () =>
       (unwrap(
         await db().rpc('admin_available_slots', {
-          p_service_id: serviceId,
+          p_service_id: primaryId,
           p_date: date,
           p_exclude_id: appointment?.id ?? null,
           p_duration: duration,
@@ -102,7 +152,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
 
   async function save() {
     setTouched(true);
-    if (!clientId || !serviceId || !date || !time || !duration) {
+    if (!clientId || !selected.length || !date || !time || !duration) {
       setError('Preencha cliente, serviço, data e horário.');
       return;
     }
@@ -111,9 +161,9 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
     const starts = spToDate(date, time).toISOString();
     const payload = {
       client_id: clientId,
-      service_id: serviceId,
-      service_name: service?.name ?? appointment?.service_name,
-      service_type: service?.type ?? appointment?.service_type,
+      service_id: selected[0].id,
+      service_name: selected.map((s) => s.name).join(SERVICE_SEPARATOR),
+      service_type: selected[0].type,
       duration_minutes: duration,
       price_cents: price ?? 0,
       price_is_from: false,
@@ -144,7 +194,9 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
     }
   }
 
-  const activeServices = (services.data ?? []).filter((s) => s.active || s.id === serviceId);
+  const activeServices = (services.data ?? []).filter((s) => s.active || serviceIds.includes(s.id));
+  const totalMinutes = selected.reduce((t, s) => t + s.duration_minutes, 0);
+  const totalCents = selected.reduce((t, s) => t + s.price_cents, 0);
 
   return (
     <Modal
@@ -166,20 +218,35 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
       <div className="stack">
         {error && <Callout tone="danger">{error}</Callout>}
         <ClientPicker value={clientId} onChange={setClientId} error={touched && !clientId ? 'Escolha a cliente.' : null} />
-        <SelectInput
-          label="Serviço"
-          value={serviceId}
-          onChange={(e) => setServiceId(e.target.value)}
-          error={touched && !serviceId ? 'Escolha o serviço.' : null}
-        >
-          <option value="">Selecione…</option>
-          {activeServices.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} · {SERVICE_TYPE_LABEL[s.type]} · {formatDuration(s.duration_minutes)}
-              {!s.active ? ' (inativo)' : ''}
-            </option>
-          ))}
-        </SelectInput>
+        <div className="field" role="group" aria-labelledby="appt-services-label">
+          <span className="field-label" id="appt-services-label">
+            Serviços <span className="optional">(marque um ou mais)</span>
+          </span>
+          {services.isLoading ? (
+            <Spinner />
+          ) : (
+            <div className="service-checks">
+              {activeServices.map((s) => (
+                <Checkbox key={s.id} checked={serviceIds.includes(s.id)} onChange={(on) => toggleService(s.id, on)}>
+                  <strong>{s.name}</strong>
+                  {!s.active ? ' (inativo)' : ''}
+                  <span className="service-check-meta">
+                    {SERVICE_TYPE_LABEL[s.type]} · {formatDuration(s.duration_minutes)} · {formatMoney(s.price_cents)}
+                  </span>
+                </Checkbox>
+              ))}
+            </div>
+          )}
+          {touched && !selected.length ? (
+            <span className="field-error" role="alert">Escolha pelo menos um serviço.</span>
+          ) : selected.length > 1 ? (
+            <span className="field-hint">
+              {selected.length} serviços · {formatDuration(totalMinutes)} · {formatMoney(totalCents)}. Duração e valor
+              foram somados — ajuste abaixo se precisar.
+              {totalMinutes > MAX_DURATION ? ` A duração máxima de um atendimento é ${formatDuration(MAX_DURATION)}.` : ''}
+            </span>
+          ) : null}
+        </div>
         <div className="form-grid">
           <TextInput label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <TextInput label="Horário" type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} error={touched && !time ? 'Informe o horário.' : null} />
@@ -196,7 +263,7 @@ export function AppointmentForm({ open, onClose, appointment, defaults, onSaved 
           <MoneyInput label="Valor (R$)" cents={price} onChange={setPrice} />
         </div>
 
-        {serviceId && date && (
+        {primaryId && date && (
           <div className="field">
             <span className="field-label">Horários livres em {fmt(spToDate(date, '12:00'), "dd/MM")}</span>
             {suggestions.isLoading ? (

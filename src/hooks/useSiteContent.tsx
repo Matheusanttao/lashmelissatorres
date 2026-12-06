@@ -14,11 +14,35 @@ interface SiteContentState {
   autoApprove: boolean;
   maxAdvanceDays: number;
   workingHours: PublicWorkingHours[];
+  /** Ainda sem o conteúdo publicado (nem da última visita): o site espera. */
   loading: boolean;
+  /** O banco não respondeu e não há conteúdo guardado para mostrar. */
+  failed: boolean;
+  retrying: boolean;
+  retry: () => void;
   error: unknown;
 }
 
 const PREVIEW_KEY = 'lash-preview';
+/** Último conteúdo publicado, guardado no navegador para abrir o site já com ele. */
+const CACHE_KEY = 'lash-site-content';
+
+function readCachedContent(): PublicPayload | undefined {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? (JSON.parse(raw) as PublicPayload) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCachedContent(data: PublicPayload) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    /* sem armazenamento (modo privado, cota cheia): segue sem guardar */
+  }
+}
 
 export function isPreviewRequested(): boolean {
   try {
@@ -55,9 +79,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     queryKey: ['site-content'],
     enabled: !!supabase,
     staleTime: 30_000,
+    // Abre com o conteúdo da última visita e atualiza em seguida (data 0 = já velho).
+    initialData: supabase ? readCachedContent : undefined,
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const { data, error } = await supabase!.rpc('get_site_content');
       if (error) throw error;
+      writeCachedContent(data as PublicPayload);
       return data as PublicPayload;
     },
   });
@@ -73,19 +101,26 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
   });
 
   const raw = preview ? draft.data : published.data?.content;
+  const loading = !!supabase && (published.isLoading || (preview && draft.isLoading));
+  const failed = !!supabase && !published.data && published.isError;
+  const { refetch, isFetching } = published;
 
   const value = useMemo<SiteContentState>(
     () => ({
       content: mergeContent(raw),
-      isDemo: isDemoContent(raw),
+      // Carregando ou com erro não é "demonstração": o aviso só vale para conteúdo vazio de verdade.
+      isDemo: !loading && !failed && isDemoContent(raw),
       preview,
       autoApprove: published.data?.auto_approve ?? false,
       maxAdvanceDays: published.data?.max_advance_days ?? 60,
       workingHours: published.data?.working_hours ?? [],
-      loading: !!supabase && (published.isLoading || (preview && draft.isLoading)),
+      loading,
+      failed,
+      retrying: isFetching,
+      retry: () => void refetch(),
       error: published.error,
     }),
-    [raw, preview, published.data, published.isLoading, published.error, draft.isLoading],
+    [raw, preview, published.data, loading, failed, isFetching, refetch, published.error],
   );
 
   useEffect(() => {

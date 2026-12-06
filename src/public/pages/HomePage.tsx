@@ -9,7 +9,7 @@ import type { Service } from '@/lib/types';
 import { LashMark, Photo } from '@/components/ui/Brand';
 import { ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Feedback';
-import defaultCover from '@/assets/capa-padrao.webp';
+import portrait from '@/assets/melissa-retrato.webp';
 import { ContactSection, HowItWorks, Reveal, SectionHead, Sparkle, Testimonials } from '../parts';
 import { DemoGallery, GalleryGrid } from '../GalleryView';
 
@@ -25,7 +25,44 @@ function Tagline({ text }: { text: string }) {
   );
 }
 
-/** Capa da página inicial: foto em tela cheia com o texto sobre o lado esquerdo. */
+/** Retrato da profissional, com o fundo recortado, dentro de um arco rosado. */
+function CoverPortrait() {
+  const { content } = useSiteContent();
+  const [loaded, setLoaded] = useState(false);
+  const name = content.about.name.trim() || content.studioName.trim();
+  const role = content.about.role.trim();
+  return (
+    <figure className={['cover-portrait', loaded && 'is-loaded'].filter(Boolean).join(' ')}>
+      <span className="cover-arch-line" aria-hidden />
+      <div className="cover-arch">
+        <img
+          src={portrait}
+          alt={role ? `${name}, ${role.toLocaleLowerCase('pt-BR')}` : name}
+          width={821}
+          height={946}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+        />
+      </div>
+      <Sparkle className="cover-spark cover-spark-1" />
+      <Sparkle className="cover-spark cover-spark-2" />
+      <figcaption className="cover-tag">
+        <span className="cover-tag-mark">
+          <LashMark size={26} />
+        </span>
+        <span className="cover-tag-text">
+          <strong>{name}</strong>
+          {role && <small>{role}</small>}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Capa da página inicial. Sem foto de capa cadastrada, o texto fica à esquerda e o
+ * retrato da profissional à direita; com foto cadastrada, ela cobre a tela inteira.
+ */
 function Cover() {
   const { content, loading } = useSiteContent();
   const ref = useRef<HTMLElement>(null);
@@ -33,9 +70,8 @@ function Cover() {
   // (um efeito poderia rodar depois do carregamento vindo do cache e esconder a foto).
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  // Sem foto cadastrada (ou se ela não carregar), usa a foto padrão do estúdio.
-  const custom = content.heroImage && content.heroImage !== failedSrc ? content.heroImage : null;
-  const photo = custom ?? defaultCover;
+  // Sem foto cadastrada (ou se ela não carregar), mostra o retrato.
+  const photo = content.heroImage && content.heroImage !== failedSrc ? content.heroImage : null;
 
   const goToContent = () => {
     const el = ref.current;
@@ -45,20 +81,17 @@ function Cover() {
   };
 
   return (
-    <section ref={ref} className="cover">
+    <section ref={ref} className={['cover', !photo && 'has-portrait'].filter(Boolean).join(' ')}>
       <div className="cover-bg" aria-hidden>
-        {/* Espera o conteúdo para não piscar a foto padrão antes da foto cadastrada. */}
-        {!loading && (
+        {photo && (
           <img
             key={photo}
             src={photo}
             alt=""
-            className={['cover-photo', !custom && 'is-default', loadedSrc === photo && 'is-loaded'].filter(Boolean).join(' ')}
+            className={['cover-photo', loadedSrc === photo && 'is-loaded'].filter(Boolean).join(' ')}
             decoding="async"
             onLoad={() => setLoadedSrc(photo)}
-            onError={() => {
-              if (custom) setFailedSrc(custom);
-            }}
+            onError={() => setFailedSrc(photo)}
           />
         )}
       </div>
@@ -84,6 +117,8 @@ function Cover() {
             <li><Heart aria-hidden /> Atendimento individual</li>
           </ul>
         </div>
+        {/* Espera o conteúdo para não piscar o retrato antes da foto cadastrada. */}
+        {!photo && !loading && <CoverPortrait />}
       </div>
 
       <button type="button" className="cover-scroll" onClick={goToContent} aria-label="Ir para o conteúdo">
