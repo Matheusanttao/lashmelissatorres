@@ -142,7 +142,8 @@ export default function ContentPage() {
       care: { before: c!.care.before.filter((t) => t.trim()), after: c!.care.after.filter((t) => t.trim()) },
       faq: c!.faq.filter((f) => f.q.trim()),
       testimonials: c!.testimonials
-        .map((t) => ({ name: t.name.trim(), service: t.service.trim(), text: t.text.trim() }))
+        // A foto é opcional: só entra no conteúdo salvo quando foi enviada.
+        .map((t) => ({ name: t.name.trim(), service: t.service.trim(), text: t.text.trim(), ...(t.photo ? { photo: t.photo } : {}) }))
         .filter((t) => t.text && t.name),
       space: { ...c!.space, photos: c!.space.photos.filter(Boolean) },
     };
@@ -248,13 +249,13 @@ export default function ContentPage() {
             <div className="stack" style={{ '--gap': '20px' } as React.CSSProperties}>
               <h3>Marca e banner</h3>
               <div className="form-grid">
-                <TextInput label="Nome do estúdio" value={c.studioName} onChange={(e) => set('studioName', e.target.value)} placeholder="Ex.: Studio Ana Lash" maxLength={60} />
+                <TextInput label="Nome do estúdio" value={c.studioName} onChange={(e) => set('studioName', e.target.value)} placeholder="Ex.: Melissa Torres Lash" maxLength={60} />
                 <TextInput label="Frase de destaque" value={c.tagline} onChange={(e) => set('tagline', e.target.value)} hint="A última palavra aparece em itálico no banner." maxLength={90} />
               </div>
               <TextArea label="Texto de apresentação do banner" value={c.heroText} onChange={(e) => set('heroText', e.target.value)} maxLength={260} />
               <div className="form-grid">
                 <ImageUpload label="Foto da capa" value={c.heroImage} folder="site" aspect="16 / 9" onChange={(url) => set('heroImage', url)} hint="Cobre a tela inteira na abertura do site. Prefira uma foto na horizontal e nítida; o texto fica sobre o lado esquerdo. Sem foto, a capa mostra o seu retrato em um arco, ao lado do texto." />
-                <ImageUpload label="Logo" value={c.logo} folder="site" aspect="3 / 2" onChange={(url) => set('logo', url)} hint="PNG com fundo transparente fica melhor. Sem logo, usamos a marca delicada padrão." />
+                <ImageUpload label="Logo" value={c.logo} folder="site" aspect="3 / 2" onChange={(url) => set('logo', url)} hint="PNG com fundo transparente fica melhor. Sem logo, o site mostra um monograma com as iniciais do nome do estúdio." />
               </div>
               <div className="form-grid">
                 <ColorPicker label="Cor de destaque (botões e detalhes)" value={c.colors.accent || DEFAULT_ACCENT} presets={ACCENTS} onChange={(v) => setIn('colors', { accent: v })} />
@@ -376,6 +377,10 @@ export default function ContentPage() {
                       <input className="input" placeholder="Procedimento (opcional)" value={t.service} maxLength={60} onChange={(e) => update({ service: e.target.value })} aria-label="Procedimento" />
                     </div>
                     <textarea className="textarea" placeholder="O que ela disse sobre o atendimento" value={t.text} maxLength={400} onChange={(e) => update({ text: e.target.value })} aria-label="Depoimento" />
+                    {/* Foto opcional: sem ela, o site mostra as iniciais do nome num círculo rosé */}
+                    <div style={{ maxWidth: 220 }}>
+                      <ImageUpload label="Foto da cliente (opcional)" value={t.photo ?? null} folder="site" aspect="1 / 1" onChange={(url) => update({ photo: url })} />
+                    </div>
                   </div>
                 );
               })}

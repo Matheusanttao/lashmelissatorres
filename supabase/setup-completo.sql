@@ -1246,6 +1246,24 @@ begin
 end $$;
 
 
+-- >>>>> 20261207000100_email_notifications.sql <<<<<
+-- Registro dos e-mails automáticos enviados para a profissional
+-- (api/notify-booking e api/daily-summary). Serve para nunca mandar o
+-- mesmo aviso duas vezes. Só o servidor (chave service_role) acessa:
+-- sem políticas de RLS e sem permissão para anon/authenticated.
+-- Idempotente (pode rodar sozinho em bases já criadas).
+create table if not exists public.email_notifications (
+  kind    text not null check (kind in ('novo_agendamento', 'resumo_dia')),
+  ref     text not null,
+  sent_at timestamptz not null default now(),
+  primary key (kind, ref)
+);
+create index if not exists email_notifications_sent_idx on public.email_notifications (sent_at);
+
+alter table public.email_notifications enable row level security;
+revoke all on public.email_notifications from anon, authenticated;
+
+
 -- =====================================================================
 -- SERVIÇOS DE EXEMPLO (pode apagar esta seção se preferir cadastrar pelo painel)
 -- =====================================================================

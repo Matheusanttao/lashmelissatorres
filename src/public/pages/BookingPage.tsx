@@ -12,6 +12,7 @@ import {
 } from '@/lib/format';
 import { friendlyError } from '@/lib/errors';
 import { whatsappLink } from '@/lib/whatsapp';
+import { notifyNewBooking } from '@/lib/notify';
 import type { BookingReceipt, Service, ServiceType } from '@/lib/types';
 import { Photo } from '@/components/ui/Brand';
 import { Button, ButtonAnchor, IconButton } from '@/components/ui/Button';
@@ -299,6 +300,7 @@ export default function BookingPage() {
       return;
     }
     const receipt = res as BookingReceipt;
+    notifyNewBooking(receipt.code);
     navigate(`/agendamento/${receipt.code}`, { state: { receipt, fresh: true } });
   }
 

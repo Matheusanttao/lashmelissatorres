@@ -1,0 +1,147 @@
+/* =====================================================================
+   Seção "Seu momento" (o espaço do estúdio)
+   ===================================================================== */
+.mt-space {
+  padding-block: clamp(56px, 5.4vw, 76px) clamp(48px, 4.4vw, 60px);
+  overflow: hidden;
+  /* Creme com um clarão suave à esquerda; bordas no creme base */
+  background:
+    radial-gradient(42% 70% at 12% 38%, rgba(255, 255, 255, 0.4) 0%, transparent 70%),
+    radial-gradient(40% 60% at 72% 55%, rgba(234, 205, 196, 0.35) 0%, transparent 72%),
+    var(--cream-300);
+}
+
+.mt-space-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  column-gap: clamp(32px, 6vw, 88px);
+}
+
+/* ---------- Texto ---------------------------------------------------- */
+.mt-space-copy .mt-title {
+  margin-top: 14px;
+  max-width: 11.5em;
+  font-size: clamp(2.3rem, 4vw, 3.65rem);
+  /* o print é mais fechado (~0,95), mas o circunflexo da Cormorant é alto e
+     encostaria no "ç" da linha de cima ("espaço" / "você") */
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.mt-space-text {
+  margin-top: 20px;
+  max-width: 26em;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: #3a2828;
+  white-space: pre-line;
+}
+.mt-space-copy .mt-pill { margin-top: 30px; min-height: 56px; padding-inline: 30px; }
+
+/* ---------- Foto ----------------------------------------------------- */
+.mt-space-frame {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(26px, 3.1vw, 44px);
+  overflow: hidden;
+  background: var(--cream-400);
+  box-shadow:
+    0 2px 6px rgba(72, 27, 30, 0.08),
+    0 26px 44px -18px rgba(110, 42, 44, 0.48),
+    0 40px 90px -40px rgba(72, 27, 30, 0.45);
+  isolation: isolate;
+}
+/* Filete claro na borda, como o brilho do print */
+.mt-space-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 234, 0.45), inset 0 0 22px rgba(255, 230, 222, 0.16);
+  pointer-events: none;
+}
+.mt-space-frame > .photo,
+.mt-space-frame > .demo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mt-space-frame > .photo { object-fit: cover; }
+
+/* ---------- Sem foto: cartão vinho com a marca em neon ---------------- */
+.mt-space-frame.is-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    /* luz baixa e quente vinda de baixo, como uma arandela */
+    radial-gradient(70% 45% at 50% 108%, rgba(214, 120, 104, 0.28) 0%, transparent 70%),
+    /* parede com vinheta nas bordas */
+    radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(18, 4, 6, 0.55) 100%),
+    linear-gradient(160deg, var(--wine-600) 0%, var(--wine-800) 55%, var(--wine-900) 100%);
+}
+/* Clarão rosado atrás do letreiro */
+.mt-space-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 0;
+  width: 62%;
+  aspect-ratio: 1.6;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(244, 160, 140, 0.38), rgba(232, 130, 110, 0.12) 55%, transparent 100%);
+  filter: blur(6px);
+}
+.mt-space-neon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* Logo enviado (imagem) também ganha o brilho de neon */
+.mt-space-neon .mt-brand-img {
+  max-width: 220px;
+  filter: drop-shadow(0 0 6px rgba(255, 190, 170, 0.7)) drop-shadow(0 0 20px rgba(232, 130, 110, 0.5));
+}
+.mt-space-heart {
+  width: 30px;
+  height: 30px;
+  margin-top: 32px;
+  color: #ffd9cc;
+  filter: drop-shadow(0 0 4px rgba(255, 190, 170, 0.85)) drop-shadow(0 0 14px rgba(232, 130, 110, 0.6));
+}
+.mt-space-name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(246, 222, 215, 0.72);
+}
+
+/* ---------- Telas menores: empilha, foto na largura toda ------------ */
+@media (max-width: 900px) {
+  .mt-space { padding-block: clamp(52px, 9vw, 72px); }
+  .mt-space-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .mt-space-copy .mt-title { max-width: 13em; }
+}
+
+@media (max-width: 600px) {
+  .mt-space-grid { row-gap: 32px; }
+  .mt-space-text { font-size: 1rem; }
+  .mt-space-copy .mt-pill { width: 100%; max-width: 360px; }
+  .mt-space-frame { aspect-ratio: 4 / 3; }
+  .mt-space-frame.is-fallback { gap: 12px; }
+  .mt-space-neon .mt-monogram { width: 92px; height: auto; }
+  .mt-space-heart { width: 24px; height: 24px; margin-top: 18px; }
+}

@@ -1,0 +1,266 @@
+/* =====================================================================
+   Seção "Depoimentos" da página inicial (prefixo mt-tst-).
+   Medidas tiradas do print (1440 px): cartões de ~375 x 190 px, avatar
+   de ~76 px, setas redondas de 46 px.
+   ===================================================================== */
+.mt-tst {
+  --tst-gap: 22px;
+  --tst-per: 3;
+  --tst-avatar: 76px;
+  overflow: hidden;
+  padding-top: clamp(40px, 3.9vw, 56px);
+  /* folga para a sombra dos cartões não encostar na borda de baixo */
+  padding-bottom: clamp(42px, 3.4vw, 50px);
+  /* Brilho suave no meio; as bordas de cima e de baixo ficam no creme puro,
+     para emendar sem marca com as seções vizinhas */
+  background:
+    radial-gradient(55% 60% at 50% 50%, rgba(255, 255, 255, 0.24) 0%, transparent 72%),
+    var(--cream-300);
+}
+
+/* Fio claro e curvo no alto (divisa suave com a seção de cima) */
+.mt-tst-sheen {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: clamp(36px, 4vw, 60px);
+  pointer-events: none;
+}
+
+/* Fios rosados no canto de baixo, rumo ao rodapé (somem antes da borda) */
+.mt-tst-swirls {
+  right: -40px;
+  bottom: 0;
+  width: clamp(200px, 22vw, 320px);
+  height: auto;
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+.mt-tst .container { position: relative; z-index: 1; }
+
+/* ---------- Cabeçalho: título à esquerda, setas à direita ---------- */
+.mt-tst-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: clamp(26px, 2.8vw, 38px);
+}
+.mt-tst-titles { min-width: 0; }
+.mt-tst .mt-title {
+  margin-top: 14px;
+  font-size: clamp(2.15rem, 3.4vw, 3.1rem);
+  font-weight: 500;
+  color: var(--mt-ink);
+}
+
+.mt-tst-nav {
+  display: flex;
+  gap: 14px;
+  flex: none;
+  margin-bottom: 4px;
+}
+.mt-tst-arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 132, 122, 0.78);
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--wine-700);
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 8px 18px -10px rgba(72, 27, 30, 0.45);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.mt-tst-arrow svg { width: 19px; height: 19px; stroke-width: 2; }
+.mt-tst-arrow:hover:not([aria-disabled='true']) {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--rose-500);
+  transform: translateY(-1px);
+}
+.mt-tst-arrow:focus-visible { outline: 2px solid var(--rose-500); outline-offset: 3px; border-radius: 50%; }
+.mt-tst-arrow[aria-disabled='true'] { opacity: 0.45; cursor: default; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+
+/* ---------- Trilho do carrossel ------------------------------------ */
+.mt-tst-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--tst-per) - 1) * var(--tst-gap)) / var(--tst-per));
+  gap: var(--tst-gap);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* O trilho invade a margem lateral (gutter) e ganha folga em cima/embaixo:
+     assim a sombra dos cartões não é cortada e, no celular, o próximo cartão
+     aparece na borda da tela. */
+  margin: -16px calc(-1 * var(--gutter)) -44px;
+  padding: 16px var(--gutter) 44px;
+  scroll-padding-inline: var(--gutter);
+}
+.mt-tst-track::-webkit-scrollbar { display: none; }
+
+/* No computador e no tablet, o cartão que sobra na margem lateral some num
+   esfumado suave (no celular a ponta do próximo cartão fica à mostra). */
+@media (min-width: 641px) {
+  .mt-tst-track {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--gutter) * 0.7), #000 calc(100% - var(--gutter) * 0.7), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--gutter) * 0.7), #000 calc(100% - var(--gutter) * 0.7), transparent 100%);
+  }
+}
+/* Foco do teclado no trilho: o contorno abraça só a faixa dos cartões
+   (o invólucro tem exatamente essa medida; o trilho tem folgas extras). */
+/* flow-root: as margens negativas do trilho não "vazam" para o invólucro */
+.mt-tst-viewport { display: flow-root; border-radius: 24px; }
+.mt-tst-track:focus-visible { outline: none; }
+.mt-tst-viewport:has(> .mt-tst-track:focus-visible) { outline: 2px solid var(--rose-500); outline-offset: 8px; }
+@supports not selector(:has(*)) {
+  .mt-tst-track:focus-visible { outline: 2px solid var(--rose-500); outline-offset: -6px; }
+}
+
+.mt-tst-slide {
+  display: flex;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* ---------- Cartão --------------------------------------------------- */
+.mt-tst-card {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--tst-avatar) minmax(0, 1fr);
+  /* citação, estrelas e nome em sequência; a sobra de altura (cartões
+     vizinhos com texto maior) fica embaixo */
+  grid-template-rows: auto auto 1fr;
+  column-gap: 18px;
+  margin: 0;
+  padding: 26px 26px 28px 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(180deg, #faf3f0 0%, #f6ebe8 100%);
+  box-shadow:
+    0 1px 2px rgba(72, 27, 30, 0.04),
+    0 18px 36px -20px rgba(72, 27, 30, 0.3);
+}
+
+.mt-tst-avatar {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: var(--tst-avatar);
+  height: var(--tst-avatar);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #cf9086;
+  box-shadow: 0 8px 16px -8px rgba(72, 27, 30, 0.45);
+  background: var(--cream-400);
+}
+.mt-tst-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mt-tst-avatar.is-initials {
+  background: linear-gradient(135deg, #f3cfc3 0%, #d99c8e 50%, #ac5f55 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: calc(var(--tst-avatar) * 0.38);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(72, 27, 30, 0.35);
+}
+
+.mt-tst-quote {
+  grid-column: 2;
+  margin: 0;
+  padding-top: 2px;
+}
+.mt-tst-quote p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--mt-ink);
+  overflow-wrap: anywhere;
+}
+
+.mt-tst-stars {
+  grid-column: 2;
+  display: flex;
+  gap: 7px;
+  margin-top: 26px;
+  color: var(--rose-700);
+}
+.mt-tst-stars svg { width: 16px; height: 16px; flex: none; }
+
+.mt-tst-who {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  min-width: 0;
+  align-self: start;
+}
+.mt-tst-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--rose-600);
+}
+.mt-tst-service {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--mt-ink-3);
+}
+
+/* Selo discreto enquanto o site mostra textos de demonstração: fica sobre a
+   borda de cima do cartão, sem cobrir o texto */
+.mt-tst-demo {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  transform: translateY(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 96, 90, 0.35);
+  background: #fbf4f1;
+  line-height: 1.4;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rose-600);
+}
+
+/* ---------- Responsivo --------------------------------------------- */
+@media (max-width: 1120px) {
+  .mt-tst { --tst-per: 2; }
+}
+
+@media (max-width: 640px) {
+  .mt-tst { --tst-gap: 14px; --tst-avatar: 60px; padding-bottom: 50px; }
+  .mt-tst-swirls { display: none; }
+  /* Um cartão por vez, com a ponta do próximo aparecendo */
+  .mt-tst-track { grid-auto-columns: min(86vw, 420px); }
+  .mt-tst-card { column-gap: 14px; padding: 22px 20px 24px 18px; }
+  .mt-tst-quote p { font-size: 14.5px; line-height: 1.7; }
+  .mt-tst-stars { margin-top: 18px; }
+  .mt-tst-head { margin-bottom: 24px; gap: 14px; }
+  .mt-tst-nav { gap: 10px; margin-bottom: 2px; }
+  .mt-tst-arrow { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-tst-arrow { transition: none; }
+  .mt-tst-arrow:hover:not([aria-disabled='true']) { transform: none; }
+}

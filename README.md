@@ -66,7 +66,8 @@ VITE_CLOUDINARY_UPLOAD_PRESET=seu-upload-preset-unsigned
 
 Use **apenas a chave `anon` (pública)** do Supabase. Nunca coloque `service_role` nem a API secret do
 Cloudinary no frontend nem na Vercel com prefixo `VITE_`: tudo que começa com `VITE_` vai para o
-navegador. A segurança do banco está nas políticas de RLS; o upload de imagens usa preset **unsigned**.
+navegador. (A `SUPABASE_SERVICE_ROLE_KEY` dos avisos por e-mail fica só na Vercel, sem `VITE_`, e é
+lida apenas pelas funções em `api/` — veja "Avisos por e-mail" na seção 6.) A segurança do banco está nas políticas de RLS; o upload de imagens usa preset **unsigned**.
 
 ## 5. Rodar localmente
 
@@ -86,7 +87,7 @@ Outros comandos:
 | --- | --- |
 | `npm run build` | Verifica os tipos e gera a versão de produção em `dist/` |
 | `npm run preview` | Serve o build localmente |
-| `npm run test:db` | Aplica `setup-completo.sql` num Postgres em memória e roda 46 verificações de segurança e agenda |
+| `npm run test:db` | Aplica `setup-completo.sql` num Postgres em memória e roda 54 verificações de segurança, agenda e avisos |
 
 ## 6. Publicar na Vercel
 
@@ -108,7 +109,49 @@ Alterações feitas no painel aparecem no site sem novo deploy: o conteúdo vem 
 No plano gratuito, o Supabase pode pausar o projeto se ninguém usar por um tempo. O site já tem um
 Cron na Vercel que chama `/api/keep-alive` **uma vez por dia** e faz uma consulta leve
 (`get_site_content`). Depois do deploy, confira em *Vercel → Project → Settings → Cron Jobs*.
-No plano Hobby da Vercel o limite é 1 Cron por dia — exatamente o que este projeto usa.
+No plano Hobby da Vercel cada Cron roda no máximo uma vez por dia e pode disparar a qualquer momento
+dentro da hora marcada.
+
+### Avisos por e-mail para a profissional
+
+| Quando | O que chega | Quem dispara |
+| --- | --- | --- |
+| A cada agendamento feito **pelo site** | Nome, WhatsApp, e-mail, serviço, data, horário, valor, situação e a mensagem da cliente, com botões para abrir na agenda e chamar no WhatsApp | O site chama `/api/notify-booking` logo após o pedido |
+| Na **véspera**, às 18h (São Paulo) | Lista das clientes do dia seguinte (pendentes e confirmadas), anotações, total previsto e um link de lembrete no WhatsApp para cada uma | Cron `/api/daily-summary` (`0 21 * * *` UTC) |
+
+O resumo só é enviado quando há atendimento no dia seguinte. Agendamentos criados pelo painel não
+geram o e-mail de "novo agendamento" (só aparecem no resumo da véspera). Cada aviso é registrado na
+tabela `email_notifications`, então nenhum e-mail sai duplicado.
+
+Para ligar:
+
+1. **Banco:** se o banco já existia antes desta função, rode no *SQL Editor* só o trecho
+   `20261207000100_email_notifications.sql` do `setup-completo.sql` (cria a tabela de registro).
+2. **Gmail (ou outro SMTP):** na conta que vai enviar, ative a verificação em 2 etapas e crie uma
+   *Senha de app* em <https://myaccount.google.com/apppasswords>.
+3. **Vercel → Settings → Environment Variables** (Production), **sem** prefixo `VITE_`:
+
+   | Variável | Exemplo |
+   | --- | --- |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → *Project Settings → API → service_role* |
+   | `EMAIL_TO` | e-mail da profissional (vários separados por vírgula) |
+   | `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `465` |
+   | `SMTP_USER` / `SMTP_PASS` | conta que envia / senha de app |
+   | `CRON_SECRET` | segredo longo (obrigatório para o resumo da véspera) |
+   | `EMAIL_FROM` *(opcional)* | `"Agenda do Studio <conta@gmail.com>"` (padrão: nome do estúdio + `SMTP_USER`) |
+   | `SITE_URL` *(opcional)* | `https://seu-dominio.com.br` (padrão: domínio de produção da Vercel) |
+
+4. Faça um novo deploy (variáveis novas só valem a partir do próximo deploy).
+
+Para testar o resumo sem esperar o Cron (troque a data por um dia com atendimentos):
+
+```bash
+curl -H "Authorization: Bearer SEU_CRON_SECRET" "https://SEU-DOMINIO/api/daily-summary?data=2026-12-08&force=1"
+```
+
+A resposta diz se enviou (`"sent": true`) ou o motivo de não ter enviado. Erros de SMTP aparecem em
+*Vercel → Project → Logs*. As rotas `/api` não existem no `npm run dev`; para testar localmente use
+`vercel dev`.
 
 ## 7. Primeiros passos no painel
 
@@ -153,6 +196,9 @@ supabase/
   tests/             testes do banco (npm run test:db)
 api/
   keep-alive.ts      Cron diário da Vercel (ping no Supabase)
+  notify-booking.ts  e-mail para a profissional a cada agendamento feito pelo site
+  daily-summary.ts   Cron da véspera: e-mail com as clientes do dia seguinte
+  _lib/              envio SMTP, modelos de e-mail e acesso ao banco (servidor)
 src/
   lib/               formatação, conteúdo padrão, Cloudinary, WhatsApp, erros
   hooks/             autenticação, conteúdo do site, dados públicos

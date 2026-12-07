@@ -45,12 +45,6 @@ function useRouteMeta() {
   return match ?? all[0];
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return 'AD';
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
-}
-
 function useBadges() {
   const pending = usePendingAppointments();
   const reminders = useReminders();
@@ -79,7 +73,7 @@ function HeroArt({ image }: { image: string }) {
 }
 
 export function AdminLayout() {
-  const { session, signOut } = useAuth();
+  const { signOut } = useAuth();
   const { content } = useSiteContent();
   const actions = useAdminActions();
   const badges = useBadges();
@@ -98,8 +92,6 @@ export function AdminLayout() {
     fn();
   };
 
-  const ownerName = content.about.name?.trim() || 'Administradora';
-  const ownerRole = content.about.role?.trim() || 'Lash designer';
   const MetaIcon = meta.icon;
 
   const navLink = (n: NavItem) => (
@@ -127,16 +119,6 @@ export function AdminLayout() {
               <small>Painel administrativo</small>
             </span>
           </Link>
-
-          <div className="side-user">
-            <span className="side-avatar">
-              {content.about.photo ? <img src={content.about.photo} alt="" /> : initials(ownerName)}
-            </span>
-            <span className="side-user-text" title={session?.user.email}>
-              <strong>{ownerName}</strong>
-              <span>{ownerRole}</span>
-            </span>
-          </div>
 
           <div className="side-tools" role="toolbar" aria-label="Atalhos">
             <button type="button" className="side-tool" data-tip="Novo agendamento" aria-label="Novo agendamento" onClick={() => actions.newAppointment()}>

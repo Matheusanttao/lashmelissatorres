@@ -1,0 +1,172 @@
+/* =====================================================================
+   Seção "Como funciona" (faixa vinho com bordas onduladas)
+   ===================================================================== */
+.mt-how {
+  /* Faixa compacta: as ondas cobrem parte do respiro de cima e de baixo */
+  padding-block: clamp(76px, 6.1vw, 88px) clamp(60px, 4.5vw, 66px);
+  overflow: hidden;
+  isolation: isolate;
+  /* Vinho mais escuro à esquerda e mais quente à direita, com pregas de luz
+     bem discretas (como o tecido do print) */
+  background:
+    radial-gradient(50% 120% at 96% 55%, rgba(140, 54, 54, 0.22) 0%, transparent 65%),
+    repeating-linear-gradient(90deg, transparent 0 70px, rgba(255, 214, 204, 0.016) 82px, transparent 96px 150px),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(12, 2, 4, 0.05) 30px, transparent 37px 61px),
+    linear-gradient(90deg, #3f1719 0%, #441a1c 45%, #4c1c1f 78%, #552124 100%);
+}
+
+/* Ondas mais suaves que nas seções grandes */
+.mt-how .mt-wave { height: clamp(20px, 2.8vw, 40px); }
+
+/* Fios rosados nos cantos de cima */
+.mt-how-swirl { z-index: 0; width: clamp(140px, 17vw, 250px); height: auto; opacity: 0.3; }
+.mt-how-swirl.is-left { left: -36px; top: 14px; transform: scaleY(-1); }
+.mt-how-swirl.is-right { right: -44px; top: -24px; transform: scale(-1, -1); }
+
+.mt-how-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+}
+
+/* ---------- Chamada (esquerda) ------------------------------------ */
+.mt-how-intro { padding-right: clamp(20px, 2.6vw, 36px); }
+.mt-how-intro .mt-title {
+  margin-top: 14px;
+  font-size: clamp(2.3rem, 4vw, 3.65rem);
+  color: #fff8f5;
+  white-space: nowrap;
+}
+.mt-how-intro .mt-script { color: #f3a996; }
+.mt-how-intro .mt-text {
+  margin-top: 18px;
+  max-width: 19em;
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(255, 246, 242, 0.94);
+}
+.mt-how-intro .mt-pill { margin-top: 26px; min-height: 52px; padding-inline: 22px; }
+
+/* ---------- Passos (direita) -------------------------------------- */
+.mt-how-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Fio vertical entre a chamada e os passos */
+.mt-how-steps::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -6%;
+  bottom: -6%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(225, 160, 150, 0.32) 22%, rgba(225, 160, 150, 0.32) 78%, transparent);
+}
+
+.mt-how-step { position: relative; min-width: 0; }
+/* Fio vertical entre um passo e outro */
+.mt-how-step + .mt-how-step::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 6%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(222, 140, 128, 0.62) 18%, rgba(222, 140, 128, 0.62) 82%, transparent);
+}
+
+.mt-how-step-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 14px;
+  text-align: center;
+}
+
+.mt-how-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(222, 140, 128, 0.78);
+  border-radius: 50%;
+  color: #fff3ee;
+  background: radial-gradient(circle at 50% 40%, rgba(212, 129, 118, 0.12), rgba(212, 129, 118, 0) 70%);
+  box-shadow: 0 0 26px -6px rgba(232, 140, 124, 0.35), inset 0 0 14px rgba(232, 140, 124, 0.1);
+}
+.mt-how-icon svg { width: 30px; height: 30px; }
+
+.mt-how-num {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: 'lnum' 1;
+  color: #e9a196;
+}
+
+.mt-how-text {
+  margin: 12px 0 0;
+  max-width: 13.6em;
+  font-size: 0.89rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(246, 222, 215, 0.92);
+  text-wrap: balance;
+}
+
+/* Em telas largas os passos ocupam parte da margem da direita, como no print */
+@media (min-width: 1200px) {
+  .mt-how-steps { margin-right: calc(-0.75 * var(--gutter)); }
+}
+
+/* ---------- Telas médias: chamada em cima, passos embaixo ---------- */
+@media (max-width: 960px) {
+  .mt-how { padding-block: clamp(72px, 10vw, 92px) clamp(64px, 9vw, 80px); }
+  .mt-how-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .mt-how-intro { padding-right: 0; }
+  .mt-how-intro .mt-title { white-space: normal; }
+  .mt-how-steps::before { display: none; }
+}
+/* Tablet: chamada centralizada sobre a fileira de passos */
+@media (min-width: 601px) and (max-width: 960px) {
+  .mt-how-intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
+}
+
+/* ---------- Celular: passos em lista, ícone à esquerda ------------- */
+@media (max-width: 600px) {
+  .mt-how-grid { row-gap: 28px; }
+  .mt-how-intro .mt-text { font-size: 1rem; }
+  .mt-how-steps { grid-template-columns: minmax(0, 1fr); }
+  .mt-how-step + .mt-how-step::before {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(222, 140, 128, 0.5), rgba(222, 140, 128, 0.12));
+  }
+  .mt-how-step-inner {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 18px;
+    align-items: center;
+    padding: 16px 0;
+    text-align: left;
+  }
+  .mt-how-icon { grid-row: 1 / span 2; width: 56px; height: 56px; }
+  .mt-how-icon svg { width: 24px; height: 24px; }
+  .mt-how-num { margin-top: 0; font-size: 1.7rem; align-self: end; }
+  .mt-how-text { margin-top: 2px; max-width: none; align-self: start; text-wrap: pretty; }
+}

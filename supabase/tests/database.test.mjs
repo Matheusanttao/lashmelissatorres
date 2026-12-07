@@ -138,5 +138,12 @@ const ms2 = await as('authenticated', ADMIN, () => db.query(`select * from get_m
 ok(ms2.rows.length === 1 && ms2.rows[0].days_until === 2, 'sugere manutenção: ' + JSON.stringify(ms2.rows[0]?.days_until));
 ok((await as('anon', null, () => err(db.query(`select * from get_maintenance_suggestions(7)`)))), 'visitante não vê sugestões');
 
+console.log('Avisos por e-mail (só o servidor):');
+ok(await err(as('anon', null, () => db.query('select * from email_notifications'))), 'visitante não lê avisos enviados');
+ok(await err(as('anon', null, () => db.query(`insert into email_notifications(kind, ref) values ('resumo_dia','2030-01-01')`))), 'visitante não registra aviso');
+ok(await err(as('authenticated', ADMIN, () => db.query(`insert into email_notifications(kind, ref) values ('resumo_dia','2030-01-01')`))), 'painel não registra aviso');
+await db.query(`insert into email_notifications(kind, ref) values ('resumo_dia','2030-01-01')`);
+ok(await err(db.query(`insert into email_notifications(kind, ref) values ('resumo_dia','2030-01-01')`)), 'mesmo aviso não é registrado duas vezes');
+
 console.log(`\n${pass} ok, ${fail} falhas`);
 process.exit(fail ? 1 : 0);

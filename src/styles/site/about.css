@@ -1,0 +1,381 @@
+/* =====================================================================
+   Seção "Sobre mim" da página inicial (fundo creme).
+   Esquerda: nicho em arco (parede rosada + fundo vinho com paredes
+   laterais acobreadas) e o selo redondo. Direita: texto e assinatura.
+   ===================================================================== */
+.mt-about {
+  /* Tamanho do selo e o espaço reservado à esquerda do arco para ele */
+  --seal: 140px;
+  --seal-room: 48px;
+  --arch-max: 490px;
+  /* Distância da coluna do arco até a borda esquerda da tela: a parede
+     rosada e a folhagem saem dali (passam um pouco da borda, cortadas). */
+  --mt-bleed: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+
+  overflow: hidden;
+  padding-block: clamp(36px, 3.2vw, 46px) clamp(36px, 3vw, 44px);
+  background:
+    radial-gradient(44% 48% at 72% 48%, rgba(250, 242, 239, 0.8) 0%, rgba(250, 242, 239, 0) 70%),
+    var(--cream-300);
+}
+
+.mt-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 4.5vw, 64px);
+  align-items: center;
+}
+
+/* ---------- Arco -------------------------------------------------- */
+.mt-about-media { padding-left: var(--seal-room); }
+
+.mt-about-stage {
+  position: relative;
+  width: min(var(--arch-max), 100%);
+}
+
+/* Parede rosada: nasce fora da tela, à esquerda, e some atrás do arco.
+   O topo sobe em curva suave; a base se dissolve no creme. */
+.mt-about-wall {
+  position: absolute;
+  z-index: 0;
+  top: 10%;
+  bottom: -260px;
+  left: calc(-1 * (var(--mt-bleed) + var(--seal-room)) - 28px);
+  right: 50%;
+  border-top-left-radius: 320px 46px;
+  background:
+    linear-gradient(90deg, rgba(190, 120, 106, 0.16) 0, rgba(190, 120, 106, 0) 280px),
+    linear-gradient(180deg, #f7dfd8 0, #f1d5cd 110px, #ebc9c0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  /* Some embaixo (vertical) e na ponta direita (para não deixar uma quina
+     reta aparecendo abaixo do arco): as duas máscaras se cruzam. */
+  --wall-fade: linear-gradient(180deg, #000 calc(100% - 340px), transparent calc(100% - 196px));
+  -webkit-mask-image: var(--wall-fade), linear-gradient(90deg, #000 calc(100% - 150px), transparent 100%);
+  mask-image: var(--wall-fade), linear-gradient(90deg, #000 calc(100% - 150px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* Folhagem desfocada (duas folhas de palmeira) espiando da borda esquerda */
+.mt-about-palm {
+  position: absolute;
+  z-index: 1;
+  left: calc(-1 * (var(--mt-bleed) + var(--seal-room)) - 170px);
+  top: 34%;
+  width: 320px;
+  aspect-ratio: 260 / 320;
+  pointer-events: none;
+}
+.mt-about-palm .mt-palm {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #1f3219;
+  opacity: 0.95;
+  filter: blur(4.5px);
+  transform-origin: 8% 94%;
+}
+.mt-about-palm .is-a { transform: rotate(-4deg); }
+.mt-about-palm .is-b { transform: rotate(36deg) scale(0.92); opacity: 0.7; }
+
+/* Moldura externa: arco rosado claro com sombra suave */
+.mt-about-arch {
+  position: relative;
+  z-index: 2;
+  aspect-ratio: 490 / 550;
+  padding: 5px;
+  /* Topo em semicírculo (44,5% da altura = metade da largura) */
+  border-radius: 50% 50% 26px 26px / 44.5% 44.5% 26px 26px;
+  background: linear-gradient(165deg, #f9eee9 0%, #f3e1da 45%, #e9cdc4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    10px 18px 36px -24px rgba(72, 27, 30, 0.3),
+    -6px 0 22px -18px rgba(72, 27, 30, 0.18);
+}
+
+/* Abertura do nicho: o que fica dentro é cortado pelo arco */
+.mt-about-niche {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50% 50% 22px 22px / 44.5% 44.5% 22px 22px;
+  /* Abóbada (o que aparece acima da parede do fundo) */
+  background: linear-gradient(180deg, #5c2326 0%, #4c1a1d 30%, #3a1316 60%, #2a0c0f 100%);
+}
+
+/* Paredes laterais (acobreadas, iluminadas pelo letreiro no fundo) */
+.mt-about-side {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+}
+.mt-about-side.is-left {
+  left: 0;
+  width: 15.5%;
+  background:
+    linear-gradient(180deg, rgba(40, 9, 11, 0.95) 0%, rgba(40, 9, 11, 0.7) 20%, rgba(40, 9, 11, 0) 46%, rgba(40, 9, 11, 0) 82%, rgba(40, 9, 11, 0.32) 100%),
+    linear-gradient(90deg, #8a5a4b 0%, #a77361 40%, #d9a08a 100%);
+}
+.mt-about-side.is-right {
+  right: 0;
+  width: 19%;
+  background:
+    linear-gradient(180deg, rgba(40, 9, 11, 0.95) 0%, rgba(40, 9, 11, 0.45) 13%, rgba(40, 9, 11, 0) 30%, rgba(40, 9, 11, 0) 84%, rgba(40, 9, 11, 0.3) 100%),
+    linear-gradient(90deg, #efb9a1 0%, #d29882 30%, #b77d69 70%, #a6705f 100%);
+}
+
+/* Parede do fundo, vinho, com o brilho do letreiro */
+.mt-about-panel {
+  position: absolute;
+  z-index: 2;
+  top: 3.5%;
+  bottom: 0;
+  left: 15.5%;
+  right: 19%;
+  overflow: hidden;
+  container-type: inline-size;
+  /* Topo em arco, menor que o da abertura: dá a profundidade do nicho */
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background:
+    radial-gradient(70% 36% at 50% 46%, rgba(150, 58, 56, 0.36) 0%, rgba(150, 58, 56, 0) 72%),
+    linear-gradient(180deg, #4c191c 0%, #561e21 26%, #4b1a1e 60%, #381316 88%, #2f1013 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 160, 140, 0.28),
+    inset 12px 0 18px -12px rgba(16, 2, 4, 0.6),
+    inset -12px 0 18px -12px rgba(16, 2, 4, 0.5);
+}
+.mt-about-panel.has-photo > .photo,
+.mt-about-panel.has-photo > .demo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+/* Com foto, a sombra das laterais do fundo passa por cima da imagem */
+.mt-about-panel.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(232, 160, 140, 0.28),
+    inset 14px 0 20px -14px rgba(16, 2, 4, 0.55),
+    inset -14px 0 20px -14px rgba(16, 2, 4, 0.45);
+}
+
+/* Sombra do contorno do arco por cima de tudo */
+.mt-about-vault {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 22px 34px -18px rgba(16, 2, 4, 0.75),
+    inset 12px 0 22px -16px rgba(16, 2, 4, 0.45),
+    inset -12px 0 22px -16px rgba(16, 2, 4, 0.4),
+    inset 0 0 0 1px rgba(255, 228, 218, 0.16);
+}
+
+/* Letreiro: monograma aceso, nome e função */
+.mt-about-sign {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6% 6% 0;
+  text-align: center;
+}
+.mt-about-sign-mark {
+  width: min(188px, 64cqi);
+  height: auto;
+  margin-bottom: 14px;
+}
+.mt-about-sign-name {
+  font-family: var(--font-body);
+  font-size: 1.22rem;
+  font-size: clamp(0.76rem, 6.4cqi, 1.25rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.2em;
+  /* Compensa o espaçamento depois da última letra, para centralizar */
+  margin-right: -0.2em;
+  text-transform: uppercase;
+  color: #f4e4dd;
+  text-shadow: 0 0 14px rgba(240, 160, 140, 0.25);
+}
+.mt-about-sign-role {
+  margin-top: 8px;
+  margin-right: -0.22em;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-size: clamp(0.62rem, 4.3cqi, 0.82rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose-300);
+}
+
+/* ---------- Selo ------------------------------------------------- */
+.mt-about-seal {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--seal) / -2 - 2px);
+  top: calc(79% - var(--seal) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--seal);
+  height: var(--seal);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: radial-gradient(circle at 32% 26%, #fcf2ee 0%, #f4ded6 52%, #ecccc2 100%);
+  box-shadow:
+    0 0 0 1px rgba(184, 96, 90, 0.3),
+    0 20px 36px -18px rgba(72, 27, 30, 0.5),
+    0 4px 10px -6px rgba(72, 27, 30, 0.25);
+}
+/* Fio rosado fino por dentro da borda */
+.mt-about-seal::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid rgba(184, 96, 90, 0.22);
+}
+.mt-about-seal-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: mt-about-spin 38s linear infinite;
+}
+.mt-about-seal-ring text {
+  font-family: var(--font-body);
+  font-size: 8.6px;
+  font-weight: 700;
+  fill: var(--wine-700);
+}
+.mt-about-seal-heart {
+  position: relative;
+  width: 30%;
+  height: 30%;
+  color: var(--rose-600);
+}
+
+@keyframes mt-about-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Texto ------------------------------------------------- */
+.mt-about-copy { max-width: 540px; }
+
+.mt-about-title {
+  margin-top: 14px;
+  /* O print usa entrelinha mais aberta nos títulos de duas linhas */
+  line-height: 1.16;
+  color: var(--mt-ink);
+  text-wrap: balance;
+}
+
+.mt-about-rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 24px 0 26px;
+  background: linear-gradient(90deg, rgba(184, 96, 90, 0.5), rgba(184, 96, 90, 0));
+}
+
+.mt-about-text {
+  max-width: 476px;
+  white-space: pre-line;
+  font-size: 1.12rem;
+  line-height: 1.64;
+}
+
+.mt-about-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+  margin-top: clamp(32px, 3.6vw, 50px);
+}
+
+.mt-about-sig {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mt-about-sig-name {
+  font-family: var(--font-script);
+  font-size: clamp(2.3rem, 3.1vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--rose-600);
+}
+.mt-about-sig-role {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  /* Cinza rosado, como no print */
+  color: #8e6a65;
+}
+
+.mt-about-foot .mt-pill {
+  min-height: 52px;
+  padding: 0 26px;
+  box-shadow: 0 12px 26px -16px rgba(136, 51, 49, 0.4);
+}
+
+/* ---------- Telas menores ---------------------------------------- */
+@media (max-width: 1100px) {
+  .mt-about { --seal: 120px; --seal-room: 44px; }
+}
+
+/* Uma coluna: arco em cima (centralizado), texto embaixo */
+@media (max-width: 900px) {
+  .mt-about {
+    --seal: 104px;
+    --seal-room: 44px;
+    --arch-max: 400px;
+    /* O arco fica centralizado: a borda da tela está a esta distância */
+    --mt-bleed: max(var(--gutter), calc((100vw - var(--arch-max)) / 2 - var(--seal-room)));
+    padding-block: 48px 64px;
+  }
+  .mt-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 52px;
+  }
+  .mt-about-media { padding-inline: var(--seal-room); }
+  .mt-about-stage { margin-inline: auto; }
+  .mt-about-copy { width: 100%; max-width: 600px; margin-inline: auto; }
+  .mt-about-wall {
+    bottom: -40px;
+    border-top-left-radius: 200px 34px;
+    --wall-fade: linear-gradient(180deg, #000 calc(100% - 150px), transparent 100%);
+  }
+  .mt-about-palm { width: 220px; top: 40%; left: calc(-1 * (var(--mt-bleed) + var(--seal-room)) - 120px); }
+}
+
+@media (max-width: 560px) {
+  .mt-about { --seal: 92px; --seal-room: 38px; }
+  .mt-about-arch { padding: 7px; }
+  .mt-about-sign-mark { margin-bottom: 10px; }
+  .mt-about-seal-ring text { font-size: 9.4px; }
+  .mt-about-palm { width: 170px; top: 46%; left: calc(-1 * (var(--mt-bleed) + var(--seal-room)) - 100px); }
+  .mt-about-palm .mt-palm { opacity: 0.6; }
+  .mt-about-foot { align-items: flex-start; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-about-seal-ring { animation: none; }
+}

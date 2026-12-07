@@ -1,0 +1,422 @@
+/* =====================================================================
+   Capa (hero) da página inicial: vinho com brilho rosé, texto à esquerda
+   e retrato num arco à direita. Sobe por baixo do cabeçalho transparente
+   e termina numa onda creme que emenda com a seção de serviços.
+   ===================================================================== */
+.mt-hero {
+  /* Altura total (com a faixa do cabeçalho), medida no print: ~790px a 1440 */
+  --hero-h: clamp(640px, 54.9vw, 790px);
+  --hero-wave-h: clamp(30px, 4.2vw, 60px);
+  --arch-w: clamp(280px, 30vw, 432px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  margin-top: calc(-1 * var(--mt-header-h));
+  padding: var(--mt-header-h) 0 0;
+  color: var(--mt-on-dark);
+  /* Vinho quase uniforme, com luz rosada saindo do arco e um brilho na borda esquerda */
+  background:
+    radial-gradient(36% 48% at 72% 64%, rgba(172, 76, 70, 0.38) 0%, rgba(132, 52, 50, 0.16) 50%, transparent 78%),
+    radial-gradient(22% 36% at 100% 76%, rgba(150, 62, 58, 0.32) 0%, transparent 72%),
+    radial-gradient(20% 34% at 0% 56%, rgba(128, 44, 44, 0.42) 0%, transparent 72%),
+    radial-gradient(40% 30% at 30% 102%, rgba(20, 4, 6, 0.4) 0%, transparent 70%),
+    linear-gradient(180deg, #351314 0%, #371415 55%, #341213 100%);
+}
+
+/* ---------- Fundo (textura de cortina, ou a foto de capa) ---------- */
+.mt-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Pregas verticais desfocadas atrás do título, como o tecido do print */
+.mt-hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0 40% 10% 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(10, 2, 3, 0.16) 0 10px,
+    rgba(255, 220, 210, 0.035) 18px 26px,
+    rgba(10, 2, 3, 0.04) 34px 44px
+  );
+  filter: blur(5px);
+  -webkit-mask-image: radial-gradient(55% 52% at 46% 46%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(55% 52% at 46% 46%, #000 0%, transparent 78%);
+  opacity: 0.9;
+}
+
+.mt-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 1.2s var(--ease), transform 9s var(--ease);
+}
+.mt-hero-photo.is-loaded { opacity: 1; transform: none; }
+
+/* Com foto: véu vinho, mais denso à esquerda (onde fica o texto) */
+.mt-hero.has-photo { background: var(--wine-900); }
+.mt-hero.has-photo .mt-hero-bg::before {
+  inset: 0;
+  filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(32, 7, 9, 0.55) 0%, transparent 26%),
+    linear-gradient(0deg, rgba(32, 7, 9, 0.5) 0%, transparent 24%),
+    linear-gradient(98deg, rgba(44, 12, 15, 0.9) 0%, rgba(44, 12, 15, 0.72) 34%, rgba(52, 18, 19, 0.28) 60%, rgba(52, 18, 19, 0.08) 80%);
+  z-index: 1;
+}
+
+/* ---------- Fios rosados -------------------------------------------- */
+.mt-hero-swirls { z-index: 0; }
+.mt-hero-swirls.is-right {
+  right: -90px;
+  top: 52%;
+  width: 420px;
+  height: 315px;
+  opacity: 0.42;
+}
+.mt-hero-swirls.is-left {
+  left: -150px;
+  bottom: 6px;
+  width: 340px;
+  height: 255px;
+  opacity: 0.26;
+}
+.mt-hero.has-photo .mt-hero-swirls.is-right { opacity: 0.25; }
+
+/* ---------- Grade --------------------------------------------------- */
+.mt-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--arch-w);
+  column-gap: 20px;
+  align-items: end;
+  min-height: calc(var(--hero-h) - var(--mt-header-h));
+}
+.mt-hero.has-photo .mt-hero-inner { grid-template-columns: minmax(0, 680px); }
+
+/* ---------- Texto --------------------------------------------------- */
+.mt-hero-copy {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 62px calc(var(--hero-wave-h) + 4px);
+}
+
+.mt-hero-eyebrow.mt-eyebrow {
+  gap: 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.27em;
+  color: var(--mt-on-dark);
+}
+.mt-hero-eyebrow.mt-eyebrow.has-line::before {
+  width: 58px;
+  height: 2px;
+  background: var(--rose-300);
+  opacity: 0.72;
+}
+
+.mt-hero-title {
+  /* Pode avançar um pouco sobre a coluna do retrato (área vazia à esquerda do arco) */
+  margin: 20px -40px 0 0;
+  /* ~3 linhas para a frase padrão ("Um cuidado / especial para / realçar o seu olhar") */
+  max-width: 7.8em;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  color: var(--mt-on-dark);
+  text-wrap: balance;
+  text-shadow: 0 2px 22px rgba(20, 4, 6, 0.45);
+}
+/* A palavra cursiva ("olhar") um pouco maior e rosada */
+.mt-hero-title .mt-script {
+  font-size: 1.34em;
+  color: var(--rose-400);
+  text-shadow: 0 2px 18px rgba(20, 4, 6, 0.35);
+}
+
+.mt-hero-rule {
+  display: block;
+  width: 108px;
+  height: 2px;
+  margin-top: 16px;
+  background: linear-gradient(90deg, rgba(212, 129, 118, 0.85), rgba(212, 129, 118, 0.5));
+}
+
+.mt-hero-text {
+  margin: 16px 0 0;
+  max-width: 520px;
+  font-size: clamp(1.02rem, 1.38vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(246, 235, 230, 0.9);
+}
+
+.mt-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: 36px;
+}
+.mt-hero-actions .mt-pill {
+  min-height: 60px;
+  padding: 0 32px;
+  gap: 12px;
+  font-size: 1rem;
+}
+.mt-hero-actions .mt-pill-icon { width: 21px; height: 21px; }
+/* Rosé mais fechado e acetinado, como o botão do print */
+.mt-hero-actions .mt-pill-rose {
+  background: linear-gradient(180deg, #843637 0%, #8e3e3d 42%, #a24b49 74%, #bb605c 100%);
+  border-color: rgba(255, 190, 178, 0.26);
+  box-shadow: 0 16px 34px -14px rgba(12, 2, 3, 0.8), 0 0 26px -6px rgba(190, 90, 84, 0.45), inset 0 1px 0 rgba(255, 220, 210, 0.12);
+}
+.mt-hero-actions .mt-pill-rose:hover {
+  background: linear-gradient(180deg, #8e3c3d 0%, #9a4544 42%, #ae5452 74%, #c66a65 100%);
+}
+.mt-hero-actions .mt-pill-outline-light {
+  padding: 0 30px;
+  background: rgba(20, 4, 5, 0.18);
+  border-color: rgba(212, 140, 130, 0.6);
+}
+
+/* Selos: ícone rosé de traço fino, texto creme e fios verticais entre eles.
+   Todo item tem o fio antes dele; a lista começa recuada e o recorte esconde
+   o fio do começo de cada linha (assim, se quebrar linha, nenhuma começa com fio). */
+.mt-hero-trust {
+  --sep-out: 22px; /* espaço entre o texto e o fio */
+  --sep-in: 10px;  /* fio até o ícone (+ o espaço do item) */
+  --trust-gap: 12px; /* espaço entre fio, ícone e texto dentro do item */
+  --sep-w: calc(var(--sep-out) + 1px + var(--sep-in) + var(--trust-gap));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 0;
+  margin: 52px 0 0 calc(-1 * var(--sep-w));
+  padding: 0;
+  list-style: none;
+  clip-path: inset(-12px -12px -12px var(--sep-w));
+}
+.mt-hero-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--trust-gap);
+  font-size: 0.94rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgba(246, 235, 230, 0.88);
+}
+.mt-hero-trust li::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 34px;
+  margin: 0 var(--sep-in) 0 var(--sep-out);
+  background: rgba(212, 129, 118, 0.45);
+}
+.mt-hero-trust svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.25;
+  color: var(--rose-400);
+}
+
+/* ---------- Retrato no arco ---------------------------------------- */
+.mt-hero-art {
+  position: relative;
+  container-type: inline-size;
+  align-self: end;
+  width: 100%;
+  aspect-ratio: 1 / 1.52;
+  margin: 0;
+}
+
+/* Contorno fino "eco" do arco: mesmo tamanho, deslocado para cima e para a
+   direita, por trás do arco e sumindo para baixo */
+.mt-hero-ring {
+  position: absolute;
+  left: 20cqw;
+  top: -12.5cqw;
+  width: 106cqw;
+  height: 100%;
+  border: 1px solid rgba(226, 152, 140, 0.62);
+  border-bottom: 0;
+  border-left-color: rgba(226, 152, 140, 0.22);
+  border-radius: 999px 999px 0 0;
+  border-radius: 53cqw 53cqw 0 0 / 46cqw 46cqw 0 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 66%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 66%);
+  pointer-events: none;
+}
+
+/* Arco: moldura rosada translúcida com fio claro e, dentro, o painel com luz */
+.mt-hero-arch {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(236, 180, 166, 0.7);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  border-radius: 50cqw 50cqw 0 0 / 40cqw 40cqw 0 0;
+  background: linear-gradient(170deg, #76403c 0%, #7e4943 45%, #94605a 100%);
+  box-shadow:
+    0 0 0 1px rgba(60, 14, 16, 0.3),
+    0 0 80px 10px rgba(176, 76, 70, 0.34),
+    0 60px 130px -10px rgba(200, 92, 84, 0.5);
+}
+.mt-hero-arch::before {
+  content: '';
+  position: absolute;
+  inset: 3.6cqw 3.6cqw 0;
+  border: 1px solid rgba(255, 214, 202, 0.16);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  border-radius: 46.4cqw 46.4cqw 0 0 / 36.4cqw 36.4cqw 0 0;
+  background:
+    radial-gradient(60% 30% at 50% 3%, rgba(255, 205, 190, 0.18) 0%, transparent 72%),
+    radial-gradient(75% 55% at 100% 72%, rgba(226, 160, 144, 0.6) 0%, transparent 70%),
+    linear-gradient(165deg, #7f4943 0%, #88544d 34%, #9c675f 64%, #b27b70 100%);
+  box-shadow: inset 0 18px 40px -26px rgba(255, 224, 214, 0.45);
+}
+
+/* A base da foto (cortada no peito) fica sob a onda creme */
+.mt-hero-portrait {
+  position: absolute;
+  left: -19%;
+  bottom: calc(var(--hero-wave-h) * 0.42);
+  width: 128%;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.9s var(--ease), transform 1.3s var(--ease);
+  filter: drop-shadow(0 18px 30px rgba(20, 4, 6, 0.35));
+}
+.mt-hero-art.is-loaded .mt-hero-portrait { opacity: 1; transform: none; }
+
+/* ---------- Onda da base ------------------------------------------- */
+.mt-hero-wave.mt-wave {
+  z-index: 3;
+  height: var(--hero-wave-h);
+}
+.mt-hero-wave-rim { fill: rgba(234, 192, 182, 0.8); }
+
+/* ---------- Entrada suave ------------------------------------------ */
+@keyframes mt-hero-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.mt-hero-copy > * { animation: mt-hero-in 0.8s var(--ease) both; }
+.mt-hero-copy > :nth-child(2) { animation-delay: 0.06s; }
+.mt-hero-copy > :nth-child(3) { animation-delay: 0.12s; }
+.mt-hero-copy > :nth-child(4) { animation-delay: 0.16s; }
+.mt-hero-copy > :nth-child(5) { animation-delay: 0.22s; }
+.mt-hero-copy > :nth-child(6) { animation-delay: 0.28s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-hero-copy > * { animation: none; }
+  .mt-hero-photo,
+  .mt-hero-portrait { transition: opacity 0.3s linear; transform: none; }
+}
+
+/* ---------- Telas médias ------------------------------------------- */
+@media (max-width: 1180px) {
+  .mt-hero-trust { --sep-out: 18px; --sep-in: 8px; }
+  .mt-hero-trust li { font-size: 0.9rem; }
+  .mt-hero-trust svg { width: 28px; height: 28px; }
+}
+
+/* Coluna de texto estreita (entre o tablet e o notebook): botões e selos mais compactos
+   para caberem numa linha só */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .mt-hero-actions { gap: 12px 16px; }
+  .mt-hero-actions .mt-pill { padding: 0 24px; font-size: 0.95rem; }
+  .mt-hero-actions .mt-pill-outline-light { padding: 0 22px; }
+  .mt-hero-trust { --sep-out: 14px; --sep-in: 4px; --trust-gap: 10px; }
+  .mt-hero-trust li { font-size: 0.86rem; }
+  .mt-hero-trust svg { width: 26px; height: 26px; }
+}
+
+/* ---------- Celular e tablet: texto em cima, retrato embaixo ------- */
+@media (max-width: 900px) {
+  .mt-hero {
+    --hero-wave-h: clamp(26px, 6vw, 44px);
+    --arch-w: min(74vw, 340px);
+  }
+  .mt-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .mt-hero.has-photo .mt-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(min(100svh, 760px) - var(--mt-header-h));
+  }
+  .mt-hero-copy { padding-block: 36px 34px; }
+  .mt-hero.has-photo .mt-hero-copy { padding-bottom: calc(var(--hero-wave-h) + 40px); }
+
+  .mt-hero-eyebrow.mt-eyebrow { font-size: 0.78rem; letter-spacing: 0.24em; }
+  .mt-hero-eyebrow.mt-eyebrow.has-line::before { width: 40px; }
+  .mt-hero-title { margin: 18px 0 0; font-size: clamp(2.5rem, 11.3vw, 3.6rem); line-height: 1.02; }
+  .mt-hero-rule { margin-top: 20px; width: 88px; }
+  .mt-hero-text { margin-top: 18px; max-width: 34em; }
+  .mt-hero-actions { margin-top: 28px; }
+  .mt-hero-trust { margin-top: 34px; }
+
+  .mt-hero-art {
+    justify-self: center;
+    width: var(--arch-w);
+    margin-top: 12px;
+  }
+  .mt-hero-ring { left: 11cqw; }
+  .mt-hero-swirls.is-right { top: auto; bottom: 18%; right: -170px; }
+  .mt-hero-swirls.is-left { display: none; }
+  .mt-hero.has-photo .mt-hero-bg::before {
+    background:
+      linear-gradient(180deg, rgba(32, 7, 9, 0.6) 0%, rgba(44, 12, 15, 0.62) 45%, rgba(32, 7, 9, 0.88) 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Selos em três colunas: ícone em cima, texto embaixo, fio entre as colunas */
+  .mt-hero-trust {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0;
+    margin-left: 0;
+    clip-path: none;
+  }
+  .mt-hero-trust li {
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+  }
+  .mt-hero-trust li::before { display: none; }
+  .mt-hero-trust li + li { border-left: 1px solid rgba(212, 129, 118, 0.4); }
+  .mt-hero-trust svg { width: 28px; height: 28px; }
+}
+
+@media (max-width: 560px) {
+  .mt-hero-actions { flex-direction: column; align-items: stretch; width: 100%; gap: 12px; }
+  .mt-hero-actions .mt-pill { width: 100%; min-height: 56px; padding: 0 24px; }
+  .mt-hero-actions .mt-pill-outline-light { min-height: 52px; }
+}

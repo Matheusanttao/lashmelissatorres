@@ -1,0 +1,347 @@
+/* =====================================================================
+   Seção "Nossos serviços" da página inicial (prefixo mt-svc).
+   Medidas tiradas do print: cartões de ~340px, foto baixa e larga,
+   número grande em serifa rosé e o cartão do meio em vinho.
+   ===================================================================== */
+.mt-svc {
+  /* Creme puro nas bordas de cima e de baixo (emenda com a capa e com o
+     "Sobre"); no meio, brilhos claros suaves como no print. */
+  background:
+    radial-gradient(44% 34% at 14% 42%, rgba(251, 245, 242, 0.8) 0%, transparent 72%),
+    radial-gradient(40% 30% at 90% 60%, rgba(251, 245, 242, 0.6) 0%, transparent 72%),
+    var(--cream-300);
+  padding-block: clamp(56px, 5vw, 72px) clamp(64px, 6vw, 92px);
+  overflow: hidden;
+}
+
+/* ---------- Cabeçalho: título à esquerda, frase à direita ---------- */
+.mt-svc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-bottom: clamp(40px, 3.9vw, 56px);
+}
+.mt-svc-heading { display: grid; gap: 14px; min-width: 0; }
+.mt-svc-title {
+  font-size: clamp(2.4rem, 4.3vw, 3.9rem);
+  font-weight: 500;
+  color: var(--mt-ink);
+  text-wrap: balance;
+}
+.mt-svc-title .mt-script { font-size: 1.3em; margin-left: 0.02em; }
+
+.mt-svc-intro {
+  flex: 0 0 auto;
+  width: min(340px, 100%);
+}
+.mt-svc-intro .mt-text {
+  font-size: 1.06rem;
+  line-height: 1.6;
+  color: #332323;
+}
+/* Fio rosé com um brilho claro por cima, como gravado no papel */
+.mt-svc-rule {
+  display: block;
+  width: 216px;
+  max-width: 62%;
+  height: 2px;
+  margin-top: 24px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #bd7872 0%, #c4817b 70%, rgba(208, 152, 146, 0.8) 100%);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.85), 0 1px 0 rgba(198, 136, 132, 0.35);
+}
+
+/* ---------- Fileira de cartões ------------------------------------- */
+.mt-svc-track {
+  --svc-w: 340px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, var(--svc-w)));
+  justify-content: space-between;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Menos de três: centraliza os que houver */
+.mt-svc-track.count-1 { grid-template-columns: minmax(0, var(--svc-w)); justify-content: center; }
+.mt-svc-track.count-2 { grid-template-columns: repeat(2, minmax(0, var(--svc-w))); justify-content: center; }
+
+.mt-svc-item { display: flex; min-width: 0; }
+
+/* Entrada em sequência: o Reveal fica na fileira inteira (ela mesma não
+   some) e cada cartão, com a classe "on-scroll" do site, sobe um depois do
+   outro quando a fileira aparece. Impressão e "reduzir movimento" já são
+   tratados pela regra global de .on-scroll. */
+.mt-svc-reveal.on-scroll { opacity: 1; transform: none; }
+.mt-svc-reveal.is-visible .mt-svc-item.on-scroll { opacity: 1; transform: none; }
+.mt-svc-item.on-scroll:nth-child(2) { transition-delay: 110ms; }
+.mt-svc-item.on-scroll:nth-child(3) { transition-delay: 220ms; }
+
+/* ---------- Cartão ------------------------------------------------- */
+.mt-svc-card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--mt-radius);
+  background: linear-gradient(180deg, #faf3f0 0%, var(--cream-100) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 1px 2px rgba(72, 27, 30, 0.04),
+    0 18px 40px -18px rgba(72, 27, 30, 0.26),
+    0 40px 70px -40px rgba(72, 27, 30, 0.22);
+  color: var(--mt-ink);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.mt-svc-card:hover { transform: translateY(-6px); }
+.mt-svc-card:hover:not(.is-highlight) {
+  box-shadow:
+    0 1px 2px rgba(72, 27, 30, 0.05),
+    0 26px 48px -20px rgba(72, 27, 30, 0.32),
+    0 50px 80px -44px rgba(72, 27, 30, 0.26);
+}
+/* Anel de foco no cartão inteiro quando o "Saiba mais" recebe o foco */
+.mt-svc-card:has(.mt-svc-link:focus-visible) { outline: 2px solid var(--rose-500); outline-offset: 4px; }
+
+.mt-svc-photo {
+  position: relative;
+  flex: none;
+  aspect-ratio: 2.05 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--cream-400);
+  isolation: isolate;
+}
+.mt-svc-photo > .photo,
+.mt-svc-photo > .demo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s var(--ease), transform 1s var(--ease);
+}
+.mt-svc-card:hover .mt-svc-photo > .photo,
+.mt-svc-card:hover .mt-svc-photo > .demo-img { transform: scale(1.04); }
+
+/* Selo discreto do modo demonstração */
+.mt-svc-demo {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--mt-ink-3);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mt-svc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 22px 14px;
+}
+.mt-svc-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 3.85rem;
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: 'lnum' 1;
+  color: #d99d94;
+}
+.mt-svc-name {
+  margin: 14px 0 0;
+  font-family: var(--font-body);
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--mt-ink);
+}
+.mt-svc-desc {
+  margin: 10px 0 0;
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: #332323;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mt-svc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--rose-700);
+  text-decoration: none;
+}
+.mt-svc-link svg { width: 17px; height: 17px; flex: none; transition: transform 0.25s var(--ease); }
+.mt-svc-card:hover .mt-svc-link svg { transform: translateX(4px); }
+.mt-svc-link:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 4px; }
+/* Link esticado: o cartão inteiro leva ao agendamento */
+.mt-svc-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+/* ---------- Cartão do meio: vinho, com selo "Mais escolhido" ------- */
+.mt-svc-card.is-highlight {
+  padding: 6px 12px 14px;
+  border-color: rgba(255, 238, 232, 0.4);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  /* Topo claro e translúcido que escurece até o vinho, como no print;
+     embaixo, vinho fechado com as bordas um pouco mais claras. */
+  background:
+    linear-gradient(180deg, #f5e9e5 0%, rgba(224, 201, 196, 0.98) 8%, rgba(178, 136, 132, 0.86) 18%, rgba(124, 76, 75, 0.6) 28%, rgba(92, 45, 47, 0.24) 38%, rgba(74, 28, 30, 0) 48%),
+    linear-gradient(90deg, #4c1c1e 0%, #401719 12%, #3d1718 50%, #421819 82%, #54201f 100%);
+  color: var(--mt-on-dark);
+  box-shadow:
+    0 28px 50px -20px rgba(44, 12, 15, 0.55),
+    0 52px 80px -42px rgba(44, 12, 15, 0.45);
+}
+.mt-svc-card.is-highlight:hover {
+  box-shadow:
+    0 34px 60px -22px rgba(44, 12, 15, 0.6),
+    0 60px 90px -44px rgba(44, 12, 15, 0.5);
+}
+.mt-svc-card.is-highlight .mt-svc-photo {
+  border-radius: 18px;
+  /* Fio claro e brilho interno em volta da foto */
+  box-shadow: 0 0 0 1.5px rgba(255, 236, 228, 0.85), 0 10px 24px -10px rgba(30, 6, 8, 0.6);
+}
+.mt-svc-card.is-highlight .mt-svc-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -14px 24px -14px rgba(255, 228, 220, 0.45);
+  pointer-events: none;
+}
+.mt-svc-card.is-highlight .mt-svc-body { padding-inline: 24px; }
+.mt-svc-card.is-highlight .mt-svc-num { color: #e2a194; }
+.mt-svc-card.is-highlight .mt-svc-name { color: #fff8f5; }
+.mt-svc-card.is-highlight .mt-svc-desc { color: rgba(253, 237, 236, 0.86); }
+.mt-svc-card.is-highlight .mt-svc-link { color: var(--rose-300); }
+.mt-svc-card.is-highlight:has(.mt-svc-link:focus-visible) { outline-color: var(--rose-400); }
+
+.mt-svc-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px 0 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #934145 0%, #85373a 100%);
+  border: 1px solid rgba(255, 214, 204, 0.45);
+  box-shadow: 0 10px 22px -10px rgba(72, 20, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #fff8f0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mt-svc-badge svg { width: 18px; height: 18px; flex: none; stroke-width: 1.8; }
+
+/* ---------- Esqueleto enquanto carrega ----------------------------- */
+.mt-svc-card.is-skeleton { min-height: 420px; }
+.mt-svc-card.is-skeleton > .skeleton { flex: none; height: auto !important; aspect-ratio: 2.05 / 1; }
+.mt-svc-card.is-skeleton .mt-svc-body { gap: 14px; }
+.mt-svc-card.is-skeleton .skeleton {
+  background: linear-gradient(90deg, var(--cream-300) 0, #fcf6f3 50%, var(--cream-300) 100%);
+  background-size: 800px 100%;
+}
+
+/* ---------- Telas médias ------------------------------------------- */
+@media (max-width: 1100px) {
+  .mt-svc-track { gap: 24px; }
+  .mt-svc-body { padding-inline: 18px; }
+  .mt-svc-card.is-highlight .mt-svc-body { padding-inline: 20px; }
+  .mt-svc-num { font-size: 3.4rem; }
+  .mt-svc-name { font-size: 1.3rem; }
+  .mt-svc-desc { font-size: 1rem; -webkit-line-clamp: 4; line-clamp: 4; }
+}
+
+/* ---------- Tablet e celular: carrossel com rolagem lateral -------- */
+@media (max-width: 900px) {
+  .mt-svc-head { flex-direction: column; gap: 18px; margin-bottom: 14px; }
+  .mt-svc-intro { width: auto; max-width: 40ch; padding-top: 0; }
+  .mt-svc-rule { margin-top: 22px; width: 160px; }
+
+  .mt-svc-track,
+  .mt-svc-track.count-1,
+  .mt-svc-track.count-2 {
+    display: flex;
+    justify-content: flex-start;
+    gap: 16px;
+    /* Sangra até as bordas da tela; o respiro de cima acomoda o selo */
+    margin-inline: calc(-1 * var(--gutter));
+    margin-bottom: -40px;
+    padding: 34px var(--gutter) 64px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mt-svc-track::-webkit-scrollbar { display: none; }
+  .mt-svc-item {
+    flex: 0 0 min(82vw, 340px);
+    scroll-snap-align: start;
+  }
+  /* Um cartão só (ou dois que cabem): centraliza sem rolagem */
+  .mt-svc-track.count-1 { justify-content: center; }
+  .mt-svc-card:hover { transform: none; }
+  /* Sombras mais curtas: a rolagem lateral corta o que passa do respiro */
+  .mt-svc-card,
+  .mt-svc-card:hover:not(.is-highlight) {
+    box-shadow: 0 1px 2px rgba(72, 27, 30, 0.05), 0 18px 34px -18px rgba(72, 27, 30, 0.3);
+  }
+  .mt-svc-card.is-highlight,
+  .mt-svc-card.is-highlight:hover {
+    box-shadow: 0 22px 40px -18px rgba(44, 12, 15, 0.55);
+  }
+}
+
+@media (min-width: 700px) and (max-width: 900px) {
+  .mt-svc-track.count-2 { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-svc-item.on-scroll { opacity: 1; transform: none; transition: none; }
+  .mt-svc-card,
+  .mt-svc-photo > .photo,
+  .mt-svc-photo > .demo-img,
+  .mt-svc-link svg { transition: none; }
+  .mt-svc-card:hover,
+  .mt-svc-card:hover .mt-svc-photo > .photo,
+  .mt-svc-card:hover .mt-svc-photo > .demo-img { transform: none; }
+}

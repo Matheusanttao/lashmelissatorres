@@ -10,6 +10,7 @@ import { ConfirmProvider } from './components/ui/Modal';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/public.css';
+import './styles/site/index.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

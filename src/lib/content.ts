@@ -11,6 +11,8 @@ export interface Testimonial {
   /** Procedimento feito (opcional): "Volume brasileiro". */
   service: string;
   text: string;
+  /** Foto da cliente (opcional). Sem ela, o site mostra as iniciais do nome. */
+  photo?: string | null;
 }
 
 export interface SiteContent {
@@ -48,7 +50,7 @@ export const DEFAULT_BLUSH = '#F2D9D5';
  * não publicar os textos reais pelo painel — e o site mostra um aviso.
  */
 export const DEMO_CONTENT: SiteContent = {
-  studioName: 'Studio Ana Lash',
+  studioName: 'Melissa Torres Lash',
   tagline: 'Um cuidado especial para realçar o seu olhar',
   heroText:
     'Extensão de cílios feita com calma, técnica e carinho — para você se sentir linda do jeito mais natural possível.',
@@ -56,9 +58,9 @@ export const DEMO_CONTENT: SiteContent = {
   logo: null,
   colors: { accent: DEFAULT_ACCENT, blush: DEFAULT_BLUSH },
   about: {
-    name: 'Ana Souza',
+    name: 'Melissa Torres',
     role: 'Lash designer',
-    title: 'Prazer, eu sou a Ana',
+    title: 'Prazer, eu sou a Melissa',
     text:
       'Há mais de cinco anos transformo olhares com delicadeza. Cada atendimento começa com uma conversa: quero entender sua rotina, seu estilo e o que faz você se sentir bem. Trabalho com materiais hipoalergênicos, higienização rigorosa e muito cuidado com a saúde dos seus fios naturais.',
     photo: null,

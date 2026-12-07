@@ -1,0 +1,355 @@
+/* =====================================================================
+   Seção "contact" da página inicial (id="contato").
+   Não existe no print: segue o mesmo visual. Cartão vinho à esquerda
+   (como o painel do "Sobre mim", com o monograma aceso) e dois cartões
+   claros à direita. A base da seção fica no creme: a onda do rodapé
+   começa logo abaixo.
+   ===================================================================== */
+.mt-contact {
+  overflow: hidden;
+  padding-top: clamp(40px, 5vw, 76px);
+  padding-bottom: clamp(64px, 7vw, 104px);
+  background:
+    radial-gradient(50% 42% at 72% 50%, rgba(255, 255, 255, 0.4) 0%, transparent 72%),
+    var(--cream-300);
+  /* O desconto do cabeçalho fixo já vem do scroll-padding-top global (chrome.css). */
+}
+
+/* Fios rosados no canto de baixo, à direita (encontram as curvas do rodapé) */
+.mt-contact-swirls {
+  right: -70px;
+  bottom: -30px;
+  width: clamp(260px, 32vw, 460px);
+  height: auto;
+  opacity: 0.3;
+}
+
+/* ---------- Grade ---------------------------------------------------- */
+.mt-contact-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-areas:
+    'cta info'
+    'cta hours';
+  gap: clamp(16px, 1.8vw, 24px);
+}
+.mt-contact-grid.no-info { grid-template-areas: 'cta hours'; }
+.mt-contact-cta { grid-area: cta; }
+.mt-contact-info { grid-area: info; }
+.mt-contact-hours { grid-area: hours; }
+
+/* ---------- Cartão vinho -------------------------------------------- */
+/* Três partes: marca, convite e assinatura. Em coluna (computador e celular)
+   a assinatura desce para a base do cartão; em faixa (tablet) a marca e a
+   assinatura ficam juntas à direita. */
+.mt-contact-cta {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'mark' 'copy' 'sign';
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  padding: clamp(30px, 3.8vw, 52px);
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: var(--mt-shadow-lg);
+}
+/* Fio fino por dentro da borda, como a moldura do arco do print */
+.mt-contact-cta::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border: 1px solid rgba(225, 178, 170, 0.2);
+  border-radius: 20px;
+  pointer-events: none;
+}
+/* Brilho quente atrás do monograma */
+.mt-contact-cta::after {
+  content: '';
+  position: absolute;
+  top: -120px;
+  left: -90px;
+  z-index: -1;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 129, 118, 0.28) 0%, transparent 65%);
+  pointer-events: none;
+}
+.mt-contact-cta-swirls {
+  right: -50px;
+  bottom: -40px;
+  z-index: -1;
+  width: 360px;
+  height: auto;
+  opacity: 0.4;
+}
+
+.mt-contact-mark { grid-area: mark; justify-self: start; margin-bottom: 26px; }
+.mt-contact-mark .mt-monogram { width: 88px; height: 70px; }
+.mt-contact-mark .mt-brand-img { max-width: 180px; }
+.mt-contact-copy { grid-area: copy; display: grid; justify-items: start; min-width: 0; }
+.mt-contact-cta .mt-title {
+  margin-top: 16px;
+  color: var(--mt-on-dark);
+  font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.mt-contact-cta .mt-text { max-width: 30em; margin-top: 18px; }
+
+.mt-contact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+/* Ícone do WhatsApp dentro da pílula (a pílula do kit só tem o calendário) */
+.mt-contact-wa > span { display: inline-flex; align-items: center; gap: 9px; }
+.mt-contact-wa-icon { width: 19px; height: 19px; flex: none; color: var(--rose-300); }
+
+/* Como a reserva é confirmada (segue a configuração da agenda) */
+.mt-contact-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 30em;
+  margin: 22px 0 0;
+  color: var(--mt-on-dark-3);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.mt-contact-confirm svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--rose-300); }
+
+/* Assinatura, como a do "Sobre mim" no print */
+.mt-contact-sign {
+  grid-area: sign;
+  align-self: end;
+  display: grid;
+  gap: 4px;
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(225, 178, 170, 0.2);
+}
+.mt-contact-sign-name {
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 2.6vw, 2.5rem);
+  line-height: 1;
+  color: var(--rose-300);
+}
+.mt-contact-sign-role {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mt-on-dark-3);
+}
+
+/* ---------- Cartões claros ------------------------------------------ */
+.mt-contact-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 2.4vw, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--mt-radius);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8) 0%, rgba(252, 243, 240, 0.62) 100%);
+  box-shadow: var(--mt-shadow);
+}
+.mt-contact-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(184, 96, 90, 0.18);
+}
+.mt-contact-card-head h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--mt-ink);
+}
+
+/* "Como chegar": link rosé com o ícone de rota */
+.mt-contact-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(184, 96, 90, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--wine-700);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.mt-contact-route svg { width: 15px; height: 15px; color: var(--rose-600); }
+.mt-contact-route:hover { background: #fff; border-color: var(--rose-500); }
+.mt-contact-route:focus-visible { outline: 2px solid var(--rose-500); outline-offset: 3px; border-radius: 999px; }
+
+/* Círculo rosé com contorno fino, para os ícones */
+.mt-contact-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(184, 96, 90, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--rose-600);
+}
+.mt-contact-ico svg { width: 19px; height: 19px; }
+.mt-contact-ico.is-small { width: 38px; height: 38px; }
+.mt-contact-ico.is-small svg { width: 17px; height: 17px; }
+
+/* Lista de contatos: endereço e e-mail na largura toda, os demais lado a lado */
+.mt-contact-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mt-contact-item { position: relative; display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.mt-contact-item.is-wide { grid-column: 1 / -1; }
+.mt-contact-item > div { display: grid; gap: 3px; min-width: 0; padding-top: 2px; }
+.mt-contact-item small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rose-600);
+}
+.mt-contact-item > div > a,
+.mt-contact-item > div > span {
+  color: var(--mt-ink);
+  font-size: 0.97rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mt-contact-item > div > a { transition: color 0.2s var(--ease); }
+/* A linha inteira (ícone + texto) é clicável: área de toque de 44px ou mais */
+.mt-contact-item > div > a::after { content: ''; position: absolute; inset: -6px -8px; border-radius: 14px; }
+.mt-contact-item a:hover { color: var(--rose-700); text-decoration: underline; text-underline-offset: 3px; }
+.mt-contact-item a:focus-visible { outline: 2px solid var(--rose-500); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Horários ------------------------------------------------- */
+.mt-hours { display: grid; margin: 0; padding: 0; list-style: none; }
+.mt-hours-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 1px dashed rgba(184, 96, 90, 0.25);
+  color: var(--mt-ink-2);
+  font-size: 0.95rem;
+}
+.mt-hours-row:last-child { border-bottom: 0; }
+.mt-hours-day { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mt-hours-time { font-weight: 600; color: var(--mt-ink); white-space: nowrap; }
+.mt-hours-row.is-off .mt-hours-time { font-weight: 500; font-style: italic; color: var(--mt-ink-3); }
+/* Hoje: faixa rosé suave e selo */
+.mt-hours-row.is-today {
+  border-bottom-color: transparent;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(212, 129, 118, 0.16), rgba(212, 129, 118, 0.08));
+  color: var(--wine-700);
+  font-weight: 700;
+}
+.mt-hours-row.is-today .mt-hours-time { color: var(--rose-700); font-style: normal; }
+.mt-hours-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--rose-600);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mt-hours-note {
+  margin: 16px 0 0;
+  padding: 0 12px;
+  color: var(--mt-ink-3);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* ---------- Tablet: convite em faixa, cartões lado a lado ------------ */
+@media (max-width: 1024px) {
+  .mt-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'cta cta'
+      'info hours';
+  }
+  .mt-contact-grid.no-info { grid-template-areas: 'cta cta' 'hours hours'; }
+  .mt-contact-list { grid-template-columns: 1fr; }
+
+  /* Convite em faixa: texto à esquerda; marca acesa e assinatura à direita */
+  .mt-contact-cta {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas: 'copy mark' 'copy sign';
+    grid-template-rows: 1fr 1fr;
+    column-gap: clamp(24px, 4vw, 48px);
+  }
+  .mt-contact-cta::after { top: 50%; left: auto; right: 2%; transform: translateY(-58%); }
+  .mt-contact-mark { align-self: end; justify-self: center; margin: 0 0 18px; }
+  .mt-contact-mark .mt-monogram { width: 140px; height: 112px; }
+  .mt-contact-mark .mt-brand-img { height: 100px !important; max-width: 100%; }
+  .mt-contact-sign {
+    align-self: start;
+    justify-self: center;
+    min-width: min(100%, 240px);
+    justify-items: center;
+    margin-top: 0;
+    padding-top: 16px;
+    text-align: center;
+  }
+}
+
+/* ---------- Celular: tudo empilhado ---------------------------------- */
+@media (max-width: 720px) {
+  .mt-contact-grid,
+  .mt-contact-grid.no-info {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'cta' 'info' 'hours';
+  }
+  .mt-contact-grid.no-info { grid-template-areas: 'cta' 'hours'; }
+  .mt-contact-cta {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'mark' 'copy' 'sign';
+    grid-template-rows: auto auto auto;
+    border-radius: 24px;
+  }
+  .mt-contact-cta::before { inset: 9px; border-radius: 17px; }
+  .mt-contact-cta::after { top: -120px; left: -90px; right: auto; transform: none; }
+  .mt-contact-mark { align-self: auto; justify-self: start; margin: 0 0 20px; }
+  .mt-contact-mark .mt-monogram { width: 75px; height: 60px; }
+  .mt-contact-mark .mt-brand-img { height: 60px !important; max-width: 180px; }
+  .mt-contact-sign { justify-items: start; margin-top: 28px; padding-top: 20px; text-align: left; }
+  .mt-contact-pills { flex-direction: column; align-items: stretch; width: 100%; }
+  .mt-contact-pills .mt-pill { width: 100%; }
+  .mt-contact-swirls { right: -150px; opacity: 0.22; }
+  .mt-contact-route { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-contact-route,
+  .mt-contact-item > div > a { transition: none; }
+}

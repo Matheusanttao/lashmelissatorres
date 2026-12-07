@@ -1,0 +1,11 @@
+/* Site público (vinho + rosé). Carregado depois de public.css. */
+@import './kit.css';
+@import './chrome.css';
+@import './hero.css';
+@import './services.css';
+@import './about.css';
+@import './how.css';
+@import './space.css';
+@import './gallery.css';
+@import './testimonials.css';
+@import './contact.css';
