@@ -5,7 +5,7 @@ import { instagramHandle, instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
 import { formatDuration, formatMoney, formatPhone, weekday, todayKey, WEEKDAYS, SERVICE_TYPE_LABEL } from '@/lib/format';
 import type { PublicWorkingHours, Service } from '@/lib/types';
-import { InstagramIcon as Instagram, LashMark, Ornament, Photo } from '@/components/ui/Brand';
+import { InstagramIcon as Instagram, Monogram, Ornament, Photo } from '@/components/ui/Brand';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
 import { WHATSAPP_GREETING } from './PublicLayout';
 
@@ -204,7 +204,7 @@ export function ContactSection() {
         />
         <div className={`contact-grid ${hasInfo ? '' : 'no-info'}`}>
           <Reveal className="contact-cta">
-            <LashMark size={46} className="contact-cta-mark" />
+            <Monogram name={content.studioName} size={40} tone="current" className="contact-cta-mark" />
             <h3>
               Seu horário está a poucos <em>cliques</em>
             </h3>

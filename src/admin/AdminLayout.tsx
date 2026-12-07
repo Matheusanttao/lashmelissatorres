@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useSiteContent } from '@/hooks/useSiteContent';
-import { LashMark, Logo } from '@/components/ui/Brand';
+import { Logo, Monogram } from '@/components/ui/Brand';
 import { IconButton } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { usePendingAppointments, useReminders } from './api';
@@ -112,7 +112,7 @@ export function AdminLayout() {
             {content.logo ? (
               <img src={content.logo} alt="" className="sidebar-logo-img" />
             ) : (
-              <span className="sidebar-mark"><LashMark size={30} /></span>
+              <span className="sidebar-mark"><Monogram name={content.studioName} size={26} tone="current" /></span>
             )}
             <span style={{ minWidth: 0 }}>
               <span className="sidebar-brand-name">{content.studioName}</span>

@@ -96,9 +96,10 @@
   place-items: center;
   width: 88px;
   height: 88px;
-  border: 1px solid var(--accent-line);
   border-radius: 50%;
-  color: var(--accent);
+  /* selo vinho com o monograma rosé, igual ao ícone da aba */
+  background: radial-gradient(120% 120% at 30% 20%, #4a1c1f, #2a0f11 70%);
+  box-shadow: 0 14px 30px -16px rgba(42, 15, 17, 0.7);
   animation: splash-breathe 2s var(--ease) infinite;
 }
 .site-splash-line { position: relative; width: 120px; height: 1px; overflow: hidden; background: var(--line-2); }

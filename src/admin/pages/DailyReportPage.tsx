@@ -18,7 +18,7 @@ import { db } from '@/lib/supabase';
 import type { Appointment } from '@/lib/types';
 import { unwrap, useAppointments, useBookingSettings, useInvalidate } from '../api';
 import { PageHeader } from '../AdminLayout';
-import { LashMark } from '@/components/ui/Brand';
+import { Monogram } from '@/components/ui/Brand';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Callout, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/Feedback';
 import { TextInput } from '@/components/ui/Field';
@@ -255,7 +255,7 @@ export default function DailyReportPage() {
                     />
                   ) : (
                     <span className="ata-logo-fallback" aria-hidden>
-                      <LashMark size={44} />
+                      <Monogram name={content.studioName} size={34} tone="current" />
                     </span>
                   )}
                 </div>

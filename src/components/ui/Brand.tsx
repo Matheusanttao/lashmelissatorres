@@ -1,37 +1,89 @@
-import { useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import type { AppointmentStatus } from '@/lib/types';
 import { STATUS_LABEL } from '@/lib/format';
 
+/** Palavras do ramo que não entram no monograma ("Melissa Torres Lash" → "MT"). */
+const NOT_INITIALS = new Set(['lash', 'lashes', 'studio', 'stúdio', 'estudio', 'estúdio', 'espaço', 'espaco', 'designer', 'design', 'beauty', 'cílios', 'cilios', 'by', 'de', 'da', 'do', 'das', 'dos', 'e']);
+
+/** Iniciais do nome: "Melissa Torres" → "MT". */
+export function initialsOf(name: string): string {
+  const all = name.trim().split(/\s+/).filter(Boolean);
+  const kept = all.filter((w) => !NOT_INITIALS.has(w.toLocaleLowerCase('pt-BR')));
+  const words = kept.length ? kept : all;
+  if (!words.length) return '';
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : '';
+  return (first + last).toLocaleUpperCase('pt-BR');
+}
+
 /**
- * Marca: olho fechado com o traço do delineado subindo no canto e cílios
- * curvos abrindo em leque, mais longos no canto externo.
+ * Monograma da marca: as iniciais em serifa fina, sobrepostas, com uma
+ * folhinha no encontro das letras. Em degradê rosé-dourado (`tone="rose"`)
+ * ou na cor do texto (`tone="current"`, para selos coloridos do painel).
+ * `glow` acende como letreiro neon.
  */
-export function LashMark({ size = 32, className }: { size?: number; className?: string }) {
+export function Monogram({
+  name,
+  size = 44,
+  glow,
+  outline,
+  tone = 'rose',
+  className,
+}: {
+  name: string;
+  size?: number;
+  glow?: boolean;
+  /** Letras só em contorno fino, como tubo de neon (use com glow). */
+  outline?: boolean;
+  tone?: 'rose' | 'current';
+  className?: string;
+}) {
+  const id = useId().replace(/:/g, '');
+  const letters = initialsOf(name) || 'MT';
+  const [a, b] = [letters[0], letters[1] ?? ''];
+  const paint = tone === 'current' ? 'currentColor' : `url(#g${id})`;
   return (
     <svg
-      className={className}
-      width={size}
+      className={['mt-monogram', glow && 'is-glow', outline && 'is-outline', className].filter(Boolean).join(' ')}
+      width={size * 1.25}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
+      viewBox="0 0 125 100"
+      role="img"
+      aria-label={letters}
     >
-      <g transform="translate(-1.5 -0.5)">
-        <path d="M7 17Q23 37 39 17q2.6-1.2 4.4-4.6" strokeWidth="1.9" />
-        <path
-          d="M10.2 20.6Q7.31 23.49 4.42 24.14M14.57 24.23Q11.72 28.56 9.06 30.62M18.95 26.36Q17.13 32.09 15.82 35.54M23.32 27Q23.48 33.54 24.51 37.53M27.69 26.14Q30.03 32.52 33.5 35.69M32.07 23.79Q35.96 29.28 41.06 30.73M36.44 19.94Q40.95 24.24 46.59 23.84"
-          strokeWidth="1.4"
-        />
+      {tone === 'rose' && (
+        <defs>
+          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f6d3c6" />
+            <stop offset="0.45" stopColor="#dc9a8a" />
+            <stop offset="1" stopColor="#a9574c" />
+          </linearGradient>
+        </defs>
+      )}
+      <g
+        fill={outline ? 'none' : paint}
+        stroke={outline ? paint : undefined}
+        strokeWidth={outline ? 1.8 : undefined}
+        fontFamily="'Cormorant Garamond', Georgia, serif"
+        fontWeight="500"
+      >
+        <text x={b ? 6 : 30} y="82" fontSize="92">{a}</text>
+        {b && <text x="58" y="82" fontSize="92">{b}</text>}
       </g>
+      {/* Folhinha delicada no alto, sobre o encontro das letras (como no logotipo) */}
+      <path
+        d={b ? 'M63 19c4-7 11-9 16-8-2 6-8 10-16 8Zm0 0c-3-5-2-10 1-13 3 4 2 9-1 13Z' : 'M70 19c4-7 11-9 16-8-2 6-8 10-16 8Zm0 0c-3-5-2-10 1-13 3 4 2 9-1 13Z'}
+        fill="none"
+        stroke={paint}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
 /**
- * Logo: marca numa moldura redonda fina, nome em versalete espaçado e,
+ * Logo: monograma num selo, nome em versalete espaçado e,
  * opcionalmente, um subtítulo pequeno ("Lash designer").
  */
 export function Logo({
@@ -51,7 +103,7 @@ export function Logo({
         <img src={logoUrl} alt="" className="logo-img" />
       ) : (
         <span className="logo-mark">
-          <LashMark size={34} />
+          <Monogram name={name} size={26} tone="current" />
         </span>
       )}
       {!compact && (

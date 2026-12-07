@@ -370,7 +370,7 @@
   }
   .admin-topbar .logo-name { font-size: 1.2rem; color: #fff; }
   .admin-topbar .logo-mark { width: 36px; height: 36px; border: 0; background: var(--grad-rose); color: #fff; box-shadow: none; }
-  .admin-topbar .logo-mark svg { width: 28px; height: 28px; }
+  .admin-topbar .logo-mark svg { width: 26px; height: auto; }
   .admin-topbar .icon-btn { color: #fff; }
   .admin-topbar .icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
   .admin-hero { padding: 22px 0 84px; }

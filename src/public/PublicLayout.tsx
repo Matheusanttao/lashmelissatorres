@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { instagramUrl } from '@/lib/content';
 import { whatsappLink } from '@/lib/whatsapp';
 import { normalizePhone } from '@/lib/format';
-import { InstagramIcon, LashMark } from '@/components/ui/Brand';
+import { InstagramIcon, Monogram } from '@/components/ui/Brand';
 import { Button } from '@/components/ui/Button';
 import { BrandMark, PalmLeaf, Pill, Swirls, Wave } from './home/kit';
 
@@ -424,10 +424,11 @@ function MobileCta() {
  * depois o site abre com o conteúdo guardado). Nunca mostra textos de exemplo.
  */
 function SiteSplash() {
+  const { content } = useSiteContent();
   return (
     <div className="site-splash" role="status" aria-label="Carregando o site">
       <span className="site-splash-mark">
-        <LashMark size={46} />
+        <Monogram name={content.studioName} size={38} />
       </span>
       <span className="site-splash-line" aria-hidden />
     </div>
@@ -436,11 +437,11 @@ function SiteSplash() {
 
 /** O banco não respondeu e não há conteúdo guardado: melhor avisar do que mostrar dados falsos. */
 function SiteUnavailable() {
-  const { retry, retrying } = useSiteContent();
+  const { content, retry, retrying } = useSiteContent();
   return (
     <div className="site-splash" role="alert">
       <span className="site-splash-mark">
-        <LashMark size={46} />
+        <Monogram name={content.studioName} size={38} />
       </span>
       <h1 className="site-splash-title">Não conseguimos carregar o site agora</h1>
       <p className="site-splash-text">Verifique sua conexão e tente de novo em instantes.</p>
