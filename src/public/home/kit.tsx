@@ -6,9 +6,14 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 
+/** Palavras do ramo que não entram no monograma ("Melissa Torres Lash" → "MT"). */
+const NOT_INITIALS = new Set(['lash', 'lashes', 'studio', 'stúdio', 'estudio', 'estúdio', 'espaço', 'espaco', 'designer', 'design', 'beauty', 'cílios', 'cilios', 'by', 'de', 'da', 'do', 'das', 'dos', 'e']);
+
 /** Iniciais do nome: "Melissa Torres" → "MT". */
 export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const all = name.trim().split(/\s+/).filter(Boolean);
+  const kept = all.filter((w) => !NOT_INITIALS.has(w.toLocaleLowerCase('pt-BR')));
+  const words = kept.length ? kept : all;
   if (!words.length) return '';
   const first = words[0][0];
   const last = words.length > 1 ? words[words.length - 1][0] : '';
@@ -144,7 +149,7 @@ export function Monogram({
       <g
         fill={outline ? 'none' : `url(#g${id})`}
         stroke={outline ? `url(#g${id})` : undefined}
-        strokeWidth={outline ? 1.5 : undefined}
+        strokeWidth={outline ? 1.8 : undefined}
         fontFamily="'Cormorant Garamond', Georgia, serif"
         fontWeight="500"
       >
@@ -164,9 +169,21 @@ export function Monogram({
 }
 
 /** Logo enviado no painel ou, sem ele, o monograma. */
-export function BrandMark({ name, logoUrl, size = 44, glow }: { name: string; logoUrl?: string | null; size?: number; glow?: boolean }) {
+export function BrandMark({
+  name,
+  logoUrl,
+  size = 44,
+  glow,
+  outline,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  size?: number;
+  glow?: boolean;
+  outline?: boolean;
+}) {
   if (logoUrl) return <img src={logoUrl} alt="" className="mt-brand-img" style={{ height: size }} />;
-  return <Monogram name={name} size={size} glow={glow} />;
+  return <Monogram name={name} size={size} glow={glow} outline={outline} />;
 }
 
 /**

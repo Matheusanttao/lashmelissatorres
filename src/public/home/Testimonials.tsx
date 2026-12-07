@@ -59,6 +59,8 @@ function Card({ t, demo }: { t: Testimonial; demo: boolean }) {
  * Depoimentos: título à esquerda, setas à direita e um carrossel com rolagem
  * por encaixe (3 cartões no computador, 2 no tablet, 1 no celular). Funciona
  * com toque, trackpad e teclado; sem depoimentos, a seção não aparece.
+ * As setas aparecem sempre (como no print): com cartões escondidos elas rolam
+ * (e voltam ao começo no fim); quando todos cabem, elas giram a ordem.
  */
 export function Testimonials() {
   const { content, isDemo } = useSiteContent();
@@ -67,6 +69,8 @@ export function Testimonials() {
   const trackRef = useRef<HTMLUListElement>(null);
   // overflow = há cartões fora da vista; start/end = rolagem encostada nas pontas
   const [nav, setNav] = useState({ overflow: false, start: true, end: true });
+  // Quantas posições a lista foi girada pelas setas (quando todos os cartões cabem)
+  const [offset, setOffset] = useState(0);
 
   const measure = useCallback(() => {
     const el = trackRef.current;
@@ -91,18 +95,33 @@ export function Testimonials() {
     };
   }, [measure, list.length]);
 
-  /** Avança ou volta exatamente um cartão (o encaixe da rolagem faz o resto). */
+  /**
+   * Avança ou volta um cartão. Com cartões fora da vista, rola (e nas pontas
+   * volta ao outro extremo); com todos à vista, gira a ordem dos cartões.
+   */
   function go(dir: 1 | -1) {
     const el = trackRef.current;
-    if (!el || (dir < 0 ? nav.start : nav.end)) return;
+    if (!el) return;
+    if (!nav.overflow) {
+      setOffset((o) => o + dir);
+      return;
+    }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+    if (dir > 0 && nav.end) return el.scrollTo({ left: 0, behavior });
+    if (dir < 0 && nav.start) return el.scrollTo({ left: el.scrollWidth, behavior });
     const slide = el.querySelector<HTMLElement>('.mt-tst-slide');
     const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
     const step = slide ? slide.offsetWidth + gap : el.clientWidth;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollBy({ left: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+    el.scrollBy({ left: dir * step, behavior });
   }
 
   if (!list.length) return null;
+
+  // Ordem exibida: girada pelas setas quando todos os cartões cabem na tela
+  const n = list.length;
+  const shift = ((offset % n) + n) % n;
+  const shown = nav.overflow ? list.map((t, i) => ({ t, i })) : list.map((_, k) => ({ t: list[(k + shift) % n], i: (k + shift) % n }));
 
   return (
     <section data-section="testimonials" id="depoimentos" className="mt-section mt-light mt-tst" aria-labelledby="mt-tst-title">
@@ -125,12 +144,12 @@ export function Testimonials() {
             <Eyebrow line={false}>Depoimentos</Eyebrow>
             <h2 id="mt-tst-title" className="mt-title">O que nossas clientes dizem</h2>
           </div>
-          {nav.overflow && (
+          {n > 1 && (
             <div className="mt-tst-nav">
-              <button type="button" className="mt-tst-arrow" aria-label="Depoimento anterior" aria-disabled={nav.start} onClick={() => go(-1)}>
+              <button type="button" className="mt-tst-arrow" aria-label="Depoimento anterior" onClick={() => go(-1)}>
                 <ArrowLeft aria-hidden />
               </button>
-              <button type="button" className="mt-tst-arrow" aria-label="Próximo depoimento" aria-disabled={nav.end} onClick={() => go(1)}>
+              <button type="button" className="mt-tst-arrow" aria-label="Próximo depoimento" onClick={() => go(1)}>
                 <ArrowRight aria-hidden />
               </button>
             </div>
@@ -146,8 +165,9 @@ export function Testimonials() {
             // Rolável pelo teclado (setas) quando há cartões escondidos
             tabIndex={nav.overflow ? 0 : undefined}
           >
-            {list.map((t, i) => (
-              <li key={i} className="mt-tst-slide">
+            {shown.map(({ t, i }) => (
+              // A chave muda ao girar: o cartão entra de novo, com um leve esmaecer
+              <li key={nav.overflow ? i : `${shift}-${i}`} className={['mt-tst-slide', offset !== 0 && !nav.overflow && 'is-in'].filter(Boolean).join(' ')}>
                 <Card t={t} demo={isDemo} />
               </li>
             ))}

@@ -38,7 +38,7 @@ export function Space() {
             <div className="mt-space-frame is-fallback" aria-hidden="true">
               <span className="mt-space-glow" />
               <span className="mt-space-neon">
-                <BrandMark name={content.studioName} logoUrl={content.logo} glow size={92} />
+                <BrandMark name={content.studioName} logoUrl={content.logo} glow outline size={92} />
                 <Heart className="mt-space-heart" strokeWidth={1.4} />
               </span>
               <span className="mt-space-name">{content.studioName}</span>

@@ -76,7 +76,7 @@ export function About() {
                     // Sem foto: letreiro com o monograma aceso, o nome e a função.
                     // Escondido dos leitores de tela porque a assinatura ao lado diz o mesmo.
                     <div className="mt-about-sign" aria-hidden>
-                      <Monogram name={name} glow size={150} className="mt-about-sign-mark" />
+                      <Monogram name={name} glow outline size={150} className="mt-about-sign-mark" />
                       <span className="mt-about-sign-name">{name}</span>
                       {role && <span className="mt-about-sign-role">{role}</span>}
                     </div>

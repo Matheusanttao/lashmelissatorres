@@ -260,7 +260,15 @@
   .mt-tst-arrow { width: 44px; height: 44px; }
 }
 
+/* Ao girar os cartões pelas setas, cada um entra com um leve esmaecer */
+.mt-tst-slide.is-in { animation: mt-tst-in 0.45s var(--ease) both; }
+@keyframes mt-tst-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mt-tst-slide.is-in { animation: none; }
   .mt-tst-arrow { transition: none; }
   .mt-tst-arrow:hover:not([aria-disabled='true']) { transform: none; }
 }
