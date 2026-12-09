@@ -1,0 +1,239 @@
+/* =====================================================================
+   Página de links (/bio) — foto, nome e botões, no estilo "link na bio".
+   Usa os tokens do site (kit.css): creme, rosé e vinho.
+   ===================================================================== */
+.bio {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdfc 0%, #fbf6f4 100%);
+  color: var(--mt-ink);
+  padding: 0 20px calc(56px + env(safe-area-inset-bottom));
+}
+
+/* Faixa rosada do topo, por trás da foto */
+.bio-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 168px;
+  background: linear-gradient(180deg, #f0d6cf 0%, #f3e0da 100%);
+}
+.bio-swirls {
+  position: absolute;
+  inset: -20px -40px auto auto;
+  width: 380px;
+  height: 240px;
+  color: var(--rose-500);
+  opacity: 0.28;
+}
+
+.bio-wrap {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-top: calc(56px + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ---------- Foto -------------------------------------------------- */
+.bio-photo {
+  margin: 0;
+  width: min(80%, 400px);
+  aspect-ratio: 1 / 1.02;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 20%, #fff7f4 0%, #f4dcd5 55%, #e8c3b9 100%);
+  box-shadow: 0 2px 6px rgba(72, 27, 30, 0.06), 0 26px 48px -26px rgba(72, 27, 30, 0.42);
+  animation: bio-in 0.7s var(--ease) both;
+}
+.bio-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+/* ---------- Nome e função ----------------------------------------- */
+.bio-name {
+  margin: 34px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(42px, 12vw, 58px);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-caps: small-caps;
+  color: var(--mt-ink);
+  animation: bio-in 0.7s 0.08s var(--ease) both;
+}
+.bio-role {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mt-ink-2);
+  animation: bio-in 0.7s 0.14s var(--ease) both;
+}
+
+/* ---------- Botões ------------------------------------------------ */
+.bio-links {
+  width: 100%;
+  margin-top: 40px;
+  display: grid;
+  gap: 18px;
+}
+
+.bio-card {
+  display: block;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(72, 27, 30, 0.04), 0 14px 32px -20px rgba(72, 27, 30, 0.3);
+  transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  animation: bio-in 0.7s var(--ease) both;
+}
+.bio-card:nth-child(1) { animation-delay: 0.2s; }
+.bio-card:nth-child(2) { animation-delay: 0.26s; }
+.bio-card:nth-child(3) { animation-delay: 0.32s; }
+
+.bio-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 48px;
+  border: 0;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  font-variant-caps: small-caps;
+  color: var(--mt-ink);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Só o botão do endereço fica transparente (o fundo branco é do cartão em volta) */
+button.bio-link { background: transparent; }
+a.bio-card:hover,
+.bio-card:has(> .bio-link:hover) {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(72, 27, 30, 0.05), 0 20px 38px -20px rgba(72, 27, 30, 0.38);
+}
+.bio-link:focus-visible {
+  outline: 2px solid var(--rose-500);
+  outline-offset: 3px;
+}
+
+.bio-chevron {
+  position: absolute;
+  right: 20px;
+  width: 18px;
+  height: 18px;
+  color: var(--rose-500);
+  transition: transform 0.3s var(--ease);
+}
+.is-open .bio-chevron { transform: rotate(180deg); }
+
+/* ---------- Endereço (abre e fecha) -------------------------------- */
+.bio-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease);
+}
+.is-open > .bio-panel { grid-template-rows: 1fr; }
+
+.bio-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* Fechado: some também do Tab (links do mapa não recebem foco) */
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+.is-open .bio-panel-inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.bio-address {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 20px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--mt-ink-2);
+}
+.bio-address svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  color: var(--rose-500);
+}
+.bio-address span { text-align: left; }
+
+.bio-map {
+  margin: 0 14px;
+  height: 220px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--cream-200);
+}
+.bio-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.bio-map-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px 14px 16px;
+}
+.bio-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: var(--wine-800);
+  color: var(--mt-on-dark);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s var(--ease);
+}
+.bio-map-btn:hover { background: var(--wine-600); }
+.bio-map-btn:focus-visible {
+  outline: 2px solid var(--rose-500);
+  outline-offset: 2px;
+}
+.bio-map-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+@keyframes bio-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-photo, .bio-name, .bio-role, .bio-card { animation: none; }
+  .bio-panel, .bio-panel-inner, .bio-chevron, .bio-card { transition: none; }
+}

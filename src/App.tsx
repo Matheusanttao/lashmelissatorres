@@ -10,6 +10,8 @@ const GalleryPage = lazy(() => import('./public/pages/GalleryPage'));
 const CarePage = lazy(() => import('./public/pages/CarePage'));
 const BookingPage = lazy(() => import('./public/pages/BookingPage'));
 const ReceiptPage = lazy(() => import('./public/pages/ReceiptPage'));
+// Página de links da bio do Instagram (sem cabeçalho/rodapé do site).
+const BioPage = lazy(() => import('./public/pages/BioPage'));
 
 // Painel: carregado à parte, visitantes do site não baixam esse código.
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes'));
@@ -19,6 +21,7 @@ export default function App() {
     <Suspense fallback={<LoadingBlock />}>
       <Routes>
         <Route path="/admin/*" element={<AdminRoutes />} />
+        <Route path="/bio" element={<BioPage />} />
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="servicos" element={<ServicesPage />} />
