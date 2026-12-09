@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, MapPin, Navigation } from 'lucide-react';
 import { usePageTitle, useSiteContent } from '@/hooks/useSiteContent';
 import { whatsappLink } from '@/lib/whatsapp';
-import portrait from '@/assets/melissa-retrato.webp';
+import bioPhoto from '@/assets/melissa-bio.webp';
 import { Swirls } from '../home/kit';
 import '@/styles/bio.css';
 
 /**
  * Dados da página de links (/bio). Altere aqui.
- * Nome, função e foto vêm do painel (Conteúdo do site → Sobre mim).
+ * Nome e função vêm do painel (Conteúdo do site → Sobre mim).
+ * Foto: src/assets/melissa-bio.webp (mostrada dentro de um arco).
  */
 const BIO = {
   whatsapp: '31975313383',
@@ -57,7 +58,6 @@ export default function BioPage() {
 
   const name = content.about.name.trim() || content.studioName.trim();
   const role = content.about.role.trim();
-  const photo = content.about.photo || portrait;
 
   function toggleAddress() {
     setAddressOpen((open) => !open);
@@ -72,7 +72,13 @@ export default function BioPage() {
 
       <div className="bio-wrap">
         <figure className="bio-photo">
-          <img src={photo} alt={role ? `${name}, ${role.toLocaleLowerCase('pt-BR')}` : name} decoding="async" />
+          <img
+            src={bioPhoto}
+            alt={role ? `${name}, ${role.toLocaleLowerCase('pt-BR')}` : name}
+            width={735}
+            height={950}
+            decoding="async"
+          />
         </figure>
 
         <h1 className="bio-name">{name}</h1>
